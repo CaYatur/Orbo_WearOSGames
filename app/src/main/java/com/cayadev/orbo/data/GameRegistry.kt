@@ -50,6 +50,9 @@ import com.cayadev.orbo.games.FlashCallGame
 import com.cayadev.orbo.games.DoubleDutyGame
 import com.cayadev.orbo.games.SplitRingGame
 import com.cayadev.orbo.games.DecoyGreenGame
+import com.cayadev.orbo.games.arc.LoopGame
+import com.cayadev.orbo.games.arc.SwingGame
+import com.cayadev.orbo.games.arc.ThrowGame
 import com.cayadev.orbo.games.reflex.BrakeGame
 import com.cayadev.orbo.games.reflex.FakeoutGame
 import com.cayadev.orbo.games.reflex.FreezeGame
@@ -318,6 +321,9 @@ object GameRegistry {
         // --- Focus ---
         Catalog.register(BalanceGame.meta())       // BIG · featured
         Catalog.register(StillGame.meta())
+        Catalog.register(SwingGame.meta())
+        Catalog.register(LoopGame.meta())
+        Catalog.register(ThrowGame.meta())
         Catalog.register(SteadyGame.meta())
         // --- Tools ---
         Catalog.register(SketchTool.meta())

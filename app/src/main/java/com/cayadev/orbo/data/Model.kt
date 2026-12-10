@@ -17,6 +17,7 @@ enum class Category(val title: String, val accent: Int) {
     PARTY("Party", 0xFFFF6BCB.toInt()),
     SPORT("Sport", 0xFF3DDC97.toInt()),
     FOCUS("Focus", 0xFF8EB6FF.toInt()),
+    ARC("Arc", 0xFFFF7A59.toInt()),
     TOOLS("Tools", Palette.blue);
 }
 

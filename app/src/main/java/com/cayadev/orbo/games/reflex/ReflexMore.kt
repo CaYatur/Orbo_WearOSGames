@@ -29,12 +29,14 @@ abstract class ReflexRound(meta: GameMeta) : ArcadeGame(meta) {
     protected abstract fun onDeal()
 
     protected fun fail() {
+        if (state != GState.PLAYING) return
         lives--
         engine.sfx.fail(); engine.haptics.error(); flash(Palette.red, 0.22f)
         if (lives <= 0) gameOver() else onDeal()
     }
 
     protected fun pass(n: Int = 1) {
+        if (state != GState.PLAYING) return
         addScore(n)
         engine.sfx.click(); engine.haptics.tick()
         onDeal()
@@ -119,10 +121,16 @@ class LowerGame : ReflexRound(meta()) {
 
     override fun onDeal() {
         limit = Mathx.lerp(1.3f, 0.55f, ramp()); t = 0f
-        val rad = sc.r * 0.36f
-        ax = sc.cx + Mathx.rand(-rad, rad); ay = sc.cy + Mathx.rand(-rad, rad)
-        bx = sc.cx + Mathx.rand(-rad, rad); by = sc.cy + Mathx.rand(-rad, rad)
-        if (abs(ay - by) < sc.px(0.14f)) by = (ay + if (ay < sc.cy) sc.px(0.18f) else -sc.px(0.18f)).coerceIn(sc.cy - rad, sc.cy + rad)
+        val rad = sc.r * 0.32f
+        val minSep = sc.px(0.2f)
+        ax = sc.cx; ay = sc.cy; bx = sc.cx; by = sc.cy
+        repeat(10) {
+            ax = sc.cx + Mathx.rand(-rad, rad); ay = sc.cy + Mathx.rand(-rad, rad)
+            bx = sc.cx + Mathx.rand(-rad, rad); by = sc.cy + Mathx.rand(-rad, rad)
+            if (abs(ay - by) >= sc.px(0.14f) && Mathx.dist(ax, ay, bx, by) >= minSep) return
+        }
+        ax = sc.cx - sc.px(0.12f); ay = sc.cy - sc.px(0.1f)
+        bx = sc.cx + sc.px(0.12f); by = sc.cy + sc.px(0.12f)
     }
 
     override fun onStep(dt: Float) { t += dt; if (t >= limit) fail() }
@@ -383,32 +391,33 @@ class RipeGame : ReflexRound(meta()) {
 /** An orbiting spark. Tap the spark once each lap. */
 class MoteGame : ReflexRound(meta()) {
     private var ang = 0f
-    private var laps = 0
     private var got = false
 
-    override val controlHint = "TAP THE SPARK"
+    override val controlHint = "TAP INSIDE, TOWARD THE SPARK"
 
-    override fun onDeal() { ang = -Mathx.TAU / 4f; laps = 0; got = false }
+    override fun onDeal() { ang = 0f; got = false }
 
     override fun onStep(dt: Float) {
         val speed = Mathx.lerp(1.1f, 3.1f, ramp())
-        val before = ang
         ang += speed * dt
-        val lap = (ang / Mathx.TAU).toInt()
-        if (lap != laps && ang > before) {
-            laps = lap
+        if (ang >= Mathx.TAU) {
+            ang -= Mathx.TAU
             if (!got) fail() else got = false
         }
     }
 
     override fun onTapWorld(x: Float, y: Float) {
-        val rad = sc.px(0.24f)
-        val sx = sc.cx + Mathx.cosf(ang) * rad
-        val sy = sc.cy + Mathx.sinf(ang) * rad
-        val hitR = Mathx.lerp(sc.px(0.085f), sc.px(0.05f), ramp())
-        if (Mathx.dist(x, y, sx, sy) <= hitR) {
+        val dx = x - sc.cx
+        val dy = y - sc.cy
+        val dist = sqrt(dx * dx + dy * dy)
+        if (dist < sc.px(0.06f)) return
+        var d = atan2(dy, dx) - ang
+        while (d > Math.PI) d -= Mathx.TAU
+        while (d < -Math.PI) d += Mathx.TAU
+        val tol = Mathx.lerp(0.55f, 0.28f, ramp())
+        if (abs(d) <= tol && dist <= sc.px(0.42f)) {
             if (!got) { got = true; addScore(1); engine.sfx.click(); engine.haptics.tick() }
-        } else fail()
+        } else if (!got) fail()
     }
 
     override fun onDraw(c: Canvas, s: ScreenInfo) {
@@ -433,19 +442,21 @@ class SwapGame : ReflexRound(meta()) {
     private var t = 0f
     private var gap = 0.7f
     private var idle = 0
+    private var scored = false
 
     override val controlHint = "TAP THE SAFE DOT"
 
     override fun onDeal() {
         safeRight = Mathx.rand(2) == 0
         gap = Mathx.lerp(0.85f, 0.32f, ramp())
-        t = gap; idle = 0
+        t = gap; idle = 0; scored = false
     }
 
     override fun onStep(dt: Float) {
         t -= dt
         if (t > 0f) return
         safeRight = !safeRight
+        scored = false
         t = gap
         idle++
         if (idle >= 3) fail()
@@ -455,11 +466,12 @@ class SwapGame : ReflexRound(meta()) {
         val right = x > sc.cx
         val onPad = abs(y - sc.cy) < sc.px(0.12f) && abs(abs(x - sc.cx) - sc.px(0.2f)) < sc.px(0.1f)
         if (!onPad) return
-        if (right == safeRight) {
-            idle = 0
-            addScore(1); engine.sfx.click(); engine.haptics.tick()
-            gap = Mathx.lerp(0.85f, 0.32f, ramp())
-        } else fail()
+        if (right != safeRight) { fail(); return }
+        if (scored) return
+        scored = true
+        idle = 0
+        addScore(1); engine.sfx.click(); engine.haptics.tick()
+        gap = Mathx.lerp(0.85f, 0.32f, ramp())
     }
 
     override fun onDraw(c: Canvas, s: ScreenInfo) {
@@ -881,7 +893,12 @@ class FuseGame : ReflexRound(meta()) {
         Draw.background(c, Palette.bg); Draw.vignette(c, s, Palette.bgSoft, Palette.bg)
         if (state == GState.READY) return
         clock(c, s, 1f - t / limit, Palette.amber)
-        Draw.textCentered(c, "$need", s.cx, s.cy, s.px(0.2f), Palette.amber, Fonts.display)
+        Draw.textCentered(c, "$need", s.cx, s.cy - s.px(0.02f), s.px(0.18f), Palette.amber, Fonts.display)
+        val gap = s.px(0.06f)
+        val x0 = s.cx - gap * (need - 1) / 2f
+        for (i in 0 until need) {
+            Draw.fillCircle(c, x0 + i * gap, s.cy + s.px(0.12f), s.px(0.016f), if (i < taps) Palette.amber else Palette.panelHi)
+        }
     }
 
     companion object {
@@ -1007,7 +1024,7 @@ class SoonerGame : ReflexRound(meta()) {
     }
 
     override fun onTapWorld(x: Float, y: Float) {
-        if (phase < 3) { fail(); return }
+        if (phase < 3) return
         val left = Mathx.dist(x, y, sc.cx - sc.px(0.18f), sc.cy) < sc.px(0.09f)
         val right = Mathx.dist(x, y, sc.cx + sc.px(0.18f), sc.cy) < sc.px(0.09f)
         if (!left && !right) return

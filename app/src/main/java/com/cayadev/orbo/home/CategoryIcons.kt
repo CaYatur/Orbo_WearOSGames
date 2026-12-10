@@ -82,6 +82,10 @@ object CategoryIcons {
                 Draw.strokeCircle(c, cx, cy, s * 0.72f, color, s * 0.1f)
                 Draw.fillCircle(c, cx, cy, s * 0.1f, color)
             }
+            Category.ARC -> {
+                Draw.arc(c, cx, cy, s * 0.62f, 30f, 300f, color, s * 0.12f)
+                Draw.fillCircle(c, cx + s * 0.62f, cy, s * 0.16f, color)
+            }
             Category.TOOLS -> {
                 Draw.roundRectCentered(c, cx, cy - s * 0.05f, s * 0.28f, s * 1.15f, s * 0.08f, color)
                 Draw.polygon(

@@ -1,6 +1,6 @@
 # Orbo — Wrist Arcade
 
-> **144 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
+> **147 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
 
 **Developer:** [CaYaDev](https://cayadev.com) · **Package:** `com.cayadev.orbo`  
 **Platform:** Wear OS 3+ (API 30) · **Language:** Kotlin · **No external dependencies**
@@ -71,6 +71,10 @@ Dots & Boxes, Nim, Kayles, Chomp, Pig, Rock Paper Scissors.
 ### Focus (3)
 **Balance** ⭐, Still, Steady
 
+### Arc (3)
+Round-face timing. The mark stays on the ring or in the centre.
+Swing, Loop, Throw
+
 ### Tools (13)
 Sketch, Timer Lab, Beat Pad, Dice Roller, Coin Flip, Spinner,
 Tally, Metronome, Breathe, Level, Compass, Flashlight, World Clock
@@ -123,7 +127,7 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 ```
 app/src/main/java/com/cayadev/orbo/
 ├── engine/          # Core: Screen, ScreenInfo, Sfx, Haptics, Particles, Backdrop, …
-├── games/           # 144 individual game implementations
+├── games/           # 147 individual game implementations
 ├── tools/           # 13 utility tools
 └── data/            # Catalog, GameRegistry, GameMeta
 ```

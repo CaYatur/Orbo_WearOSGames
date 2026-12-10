@@ -52,6 +52,7 @@ object Loc {
         "Party" to "Birlikte",
         "Sport" to "Spor",
         "Focus" to "Odak",
+        "Arc" to "Yay",
         "Tools" to "Araçlar",
 
         // --- game chrome ---
@@ -525,7 +526,7 @@ object Loc {
         "Stop it in the pocket" to "Cepte durdur",
         "TAP WHEN IT MEETS THE RING" to "HALKAYA DEĞİNCE DOKUN",
         "Meet the ring" to "Halkayla buluş",
-        "TAP THE SPARK" to "KIVILCIMA DOKUN",
+        "TAP INSIDE, TOWARD THE SPARK" to "KIVILCIMA DOĞRU İÇERİDEN DOKUN",
         "Catch the orbiting spark" to "Yörüngedeki kıvılcımı yakala",
         "TAP THE SAFE DOT" to "GÜVENLİ NOKTAYA DOKUN",
         "Hit the safe one" to "Güvenli olana bas",
@@ -550,6 +551,12 @@ object Loc {
         "TAP WHERE THE RING WAS" to "HALKANIN OLDUĞU YERE DOKUN",
         "Tap the vanished ring" to "Kaybolan halkaya dokun",
         "TAP THE ONE THAT BLINKED FIRST" to "ÖNCE YANANI SEÇ",
-        "Remember the first blink" to "İlk yanışı hatırla"
+        "Remember the first blink" to "İlk yanışı hatırla",
+        "TAP THE BOTTOM AS IT PASSES" to "ALTTAN GEÇERKEN DOKUN",
+        "Catch the low point" to "En alt noktayı yakala",
+        "TAP THE CENTRE AS THE BALL MEETS THE GAP" to "TOP ORTADAYKEN MERKEZE DOKUN",
+        "Drop through the gap" to "Boşluktan bırak",
+        "TAP THE BOTTOM TO THROW" to "ATMAK İÇİN ALTA DOKUN",
+        "Throw for the centre" to "Ortayı hedefle"
     )
 }
