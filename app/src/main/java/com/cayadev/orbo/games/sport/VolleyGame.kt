@@ -91,7 +91,7 @@ class VolleyGame : ArcadeGame(meta()) {
         val py = padY()
         if (cool <= 0f && vy > 0f && by + r >= py - sc.px(0.02f) && by < py + sc.px(0.04f) && abs(bx - pad) < padW() / 2f + r) {
             by = py - r
-            vy = -sc.px(1.05f)
+            vy = -sc.px(1.5f)
             vx += ((bx - pad) / (padW() / 2f)) * sc.px(0.45f)
             vx = vx.coerceIn(-sc.px(0.7f), sc.px(0.7f))
             cool = 0.12f

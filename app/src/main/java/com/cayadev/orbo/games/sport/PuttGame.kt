@@ -135,7 +135,7 @@ class PuttGame : ArcadeGame(meta()) {
                 if (vn > 0f) { vx -= 1.65f * vn * nx; vy -= 1.65f * vn * ny }
             }
             val sp = speed()
-            if (Mathx.dist(bx, by, hx, hy) < holeR * 0.72f && sp < sc.px(0.85f)) sink()
+            if (Mathx.dist(bx, by, hx, hy) < holeR && sp < sc.px(0.5f)) sink()
             else if (sp < sc.px(0.16f)) {
                 rolling = false; vx = 0f; vy = 0f
                 if (strokes >= 5) missHole()

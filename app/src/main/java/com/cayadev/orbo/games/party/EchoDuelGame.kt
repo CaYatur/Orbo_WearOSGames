@@ -72,6 +72,8 @@ class EchoDuelGame : PartyGame(meta()) {
     }
 
     private fun miss() {
+        if (phase != Phase.INPUT) return
+        phase = Phase.SHOW
         lives[turn]--
         engine.sfx.fail(); engine.haptics.error(); flash(Palette.red, 0.3f)
         val left = sole(lives)

@@ -47,7 +47,7 @@ class ArcherGame : ArcadeGame(meta()) {
         ay = sc.h * 0.72f
         val pace = 0.45f + power * 0.75f
         vy = -sc.px(0.95f) * pace
-        vx = wind * sc.px(0.22f) * (1.15f - power * 0.35f)
+        vx = wind * sc.px(0.40f) * (1.2f - power * 0.45f)
         engine.sfx.swoosh(); engine.haptics.light()
     }
 
@@ -96,7 +96,7 @@ class ArcherGame : ArcadeGame(meta()) {
             if (power >= 1.02f) { holding = false; power = 0f; miss(); return }
         }
         if (!flying) return
-        vx += wind * sc.px(0.15f) * dt
+        vx += wind * sc.px(0.38f) * dt
         ax += vx * dt
         ay += vy * dt
         if (ay <= sc.cy) land()

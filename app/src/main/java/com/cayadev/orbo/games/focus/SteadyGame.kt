@@ -45,13 +45,15 @@ class SteadyGame : ArcadeGame(meta()) {
         ang = (ang + Mathx.lerp(0.8f, 1.6f, d) * dt) % Mathx.TAU
         kick -= dt
         if (kick <= 0f) {
-            vr += sc.px(Mathx.rand(-0.7f, 0.7f))
+            vr += sc.px(Mathx.rand(-0.22f, 0.22f))
             kick = Mathx.lerp(1.7f, 0.85f, d)
         }
-        vr += (mid() - rad) * 0.35f * dt
+        vr += (mid() - rad) * 0.8f * dt
         rad += vr * dt
-        vr *= (1f - 0.35f * dt).coerceAtLeast(0f)
-        if (rad < sc.px(0.04f)) { rad = sc.px(0.04f); vr = abs(vr) }
+        vr *= (1f - 1.8f * dt).coerceAtLeast(0f)
+        if (rad < sc.px(0.04f)) { rad = sc.px(0.04f); vr = abs(vr) * 0.4f }
+        val far = outer + sc.px(0.08f)
+        if (rad > far) { rad = far; vr = -abs(vr) * 0.4f }
         val inside = rad in inner..outer
         if (!inside) {
             outT += dt
@@ -69,7 +71,7 @@ class SteadyGame : ArcadeGame(meta()) {
     }
 
     override fun onTapWorld(x: Float, y: Float) {
-        val push = sc.px(0.85f)
+        val push = sc.px(0.24f)
         vr += if (rad < mid()) push else -push
         engine.sfx.click(); engine.haptics.tick()
     }

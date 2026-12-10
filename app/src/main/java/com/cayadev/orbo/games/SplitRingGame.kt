@@ -32,6 +32,7 @@ class SplitRingGame : ArcadeGame(meta()) {
     private var thresh = 0.42f
     private var lives = 3
     private var combo = 0
+    private var guard = 0f
 
     override val controlHint = "TAP WHEN THE ARCS MEET"
 
@@ -58,6 +59,7 @@ class SplitRingGame : ArcadeGame(meta()) {
     }
 
     override fun onStep(dt: Float) {
+        if (guard > 0f) guard -= dt
         a1 = (a1 + s1 * dt) % Mathx.TAU
         a2 = (a2 + s2 * dt) % Mathx.TAU
         val near = abs(delta()) < thresh
@@ -73,6 +75,8 @@ class SplitRingGame : ArcadeGame(meta()) {
     }
 
     private fun miss() {
+        if (guard > 0f) return
+        guard = 0.18f
         lives--; combo = 0
         engine.sfx.fail(); engine.haptics.error(); flash(Palette.red, 0.25f); shake(sc.px(0.012f))
         if (lives <= 0) gameOver() else tune()

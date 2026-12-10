@@ -28,11 +28,12 @@ class SkimGame : ArcadeGame(meta()) {
     private var lives = 3
     private var combo = 0
     private var dir = 1f
+    private var lock = 0f
 
     override val controlHint = "TAP AS IT MEETS THE WATER"
 
     override fun onReset() {
-        lives = 3; combo = 0; speed = 0.72f; hop = 0f; dir = 1f
+        lives = 3; combo = 0; speed = 0.72f; hop = 0f; dir = 1f; lock = 0f
         x = sc.cx - sc.px(0.22f)
         amp = sc.px(0.16f)
     }
@@ -44,6 +45,7 @@ class SkimGame : ArcadeGame(meta()) {
     private fun inWindow() = hop > 0.80f
 
     override fun onStep(dt: Float) {
+        if (lock > 0f) { lock -= dt; return }
         hop += speed * dt
         x += dir * sc.px(0.18f) * speed * dt
         val lim = sc.px(0.30f)
@@ -53,13 +55,14 @@ class SkimGame : ArcadeGame(meta()) {
     }
 
     private fun miss() {
-        lives--; combo = 0; hop = 0.15f; speed = (speed * 0.85f).coerceAtLeast(0.7f)
+        lives--; combo = 0; hop = 0.15f; lock = 0.2f; speed = (speed * 0.85f).coerceAtLeast(0.7f)
         amp = sc.px(0.16f)
         engine.sfx.fail(); engine.haptics.error(); flash(Palette.red, 0.25f)
         if (lives <= 0) gameOver()
     }
 
     override fun onTapWorld(x: Float, y: Float) {
+        if (lock > 0f) return
         if (!inWindow()) { miss(); return }
         combo++
         val close = ((1f - hop) / 0.20f).coerceIn(0f, 1f)
