@@ -1,6 +1,6 @@
 # Orbo — Wrist Arcade
 
-> **85 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
+> **105 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
 
 **Developer:** [CaYaDev](https://cayadev.com) · **Package:** `com.cayadev.orbo`  
 **Platform:** Wear OS 3+ (API 30) · **Language:** Kotlin · **No external dependencies**
@@ -21,35 +21,39 @@
 
 ## Game Catalog
 
-### Arcade (19)
+### Arcade (21)
 Wing It, Dodge, Bubble Pop, Stack, Catch, Sky Hop, Spiral Drop,
 **Brick Breaker**, **Geo Leap** ⭐, **Nebula Survivor** ⭐, Plinko, **Bubble Shooter**,
-Pinball, Tunnel Dash, Color Switch, **Hex Dash**, Sky Dive, PinWheel, Timber
+Pinball, Tunnel Dash, Color Switch, **Hex Dash**, Sky Dive, PinWheel, Timber,
+**Gravity Flip**, Halo Catch
 
-### Puzzle (16)
+### Puzzle (18)
 Minesweeper, Gem Swap, Slide Puzzle, **Twos**, **Block Blast**, **Maze Runner**,
 Push It, Flow Connect, Pipes, Slide Out, Hanoi, Nonogram, Sudoku,
-Peg Solitaire, **Cascade**, **Water Sort**
+Peg Solitaire, **Cascade**, **Water Sort**, **Flood**, **One Stroke**
 
-### Reflex (12)
+### Reflex (20)
 Tap Reflex, Reaction, Mole Pop, Rhythm Tap, Orbit Dash, Bullseye,
-Key Tiles, Color Rush, Orbit Tap, Quick Stop, Swipe Frenzy, Sharp Shooter
+Key Tiles, Color Rush, Orbit Tap, Quick Stop, Swipe Frenzy, Sharp Shooter,
+Pulse Hold, Multi Lock, Opposite, **Echo Beat** ⭐, Flash Call, Double Duty,
+Split Ring, Decoy Green
 
-### Brain (14)
+### Brain (16)
 Color Match, Memory, Number Order, Quick Math, Pairs, Odd One,
 **Shell Game**, Mastermind, Digit Span, Number Hunt, Memory Matrix,
-Anagram, Sum Ten, Flash Count
+Anagram, Sum Ten, Flash Count, Turn Match, Parity
 
-### Classic (9)
+### Classic (11)
 Tic-Tac-Toe, Pong, Light Cycle, **Snake Neo**, Blackjack, Higher Lower,
-Pig, Rock Paper Scissors, Dice Poker
+Pig, Rock Paper Scissors, Dice Poker, Between, Snap
 
-### Action (9)
+### Action (11)
 **Fruit Slash**, Cross Dash, Star Defender, Jet Dash, Missile Guard,
-Air Hockey, Cave Flyer, Lane Runner, Meteor Shield
+Air Hockey, Cave Flyer, Lane Runner, Meteor Shield, **Slash Guard**, Tell Strike
 
-### Strategy (6)
-Lights Out, **Reversi**, Connect Four, Dots & Boxes, Gomoku, Nim
+### Strategy (8)
+Lights Out, **Reversi**, Connect Four, Dots & Boxes, Gomoku, Nim,
+**Chomp** ⭐, Kayles
 
 ### Tools (13)
 Sketch, Timer Lab, Beat Pad, Dice Roller, Coin Flip, Spinner,
@@ -103,7 +107,7 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 ```
 app/src/main/java/com/cayadev/orbo/
 ├── engine/          # Core: Screen, ScreenInfo, Sfx, Haptics, Particles, Backdrop, …
-├── games/           # 85 individual game implementations
+├── games/           # 105 individual game implementations
 ├── tools/           # 13 utility tools
 └── data/            # Catalog, GameRegistry, GameMeta
 ```
