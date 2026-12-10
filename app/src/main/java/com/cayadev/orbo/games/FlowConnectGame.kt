@@ -14,9 +14,8 @@ import com.cayadev.orbo.engine.ScreenInfo
 import com.cayadev.orbo.game.ArcadeGame
 
 /**
- * Flow — connect each pair of matching dots with a pipe, filling every cell with no crossings. Drag
- * from a dot to draw; drag back to erase. Solve the board to score and gain time. Boards are carved
- * from a single space-filling path, so every one is guaranteed solvable.
+ * Flow — connect each pair of matching dots with a pipe. Drag from a dot; drag back to erase.
+ * The pipe links as soon as it touches the other dot. All pairs linked deals the next board.
  */
 class FlowConnectGame : ArcadeGame(meta()) {
 
@@ -97,44 +96,54 @@ class FlowConnectGame : ArcadeGame(meta()) {
 
     override fun onDrag(x: Float, y: Float) {
         if (activeColor < 0) return
-        val c = cellAt(x, y); if (c < 0 || c == lastCell) return
-        if (!adjacent(c, lastCell)) return
-        val path = paths[activeColor]
-        if (path.size >= 2 && c == path[path.size - 2]) {
-            val removed = path.removeAt(path.size - 1); if (epOf[removed] != activeColor) grid[removed] = -1
-            lastCell = c; engine.haptics.tick(); return
+        val c = cellAt(x, y)
+        if (c >= 0 && c != lastCell && adjacent(c, lastCell)) {
+            val path = paths[activeColor]
+            if (path.size >= 2 && c == path[path.size - 2]) {
+                val removed = path.removeAt(path.size - 1)
+                if (epOf[removed] != activeColor) grid[removed] = -1
+                lastCell = c
+                engine.haptics.tick()
+            } else {
+                val occ = grid[c]
+                val isFar = epOf[c] == activeColor && path.isNotEmpty() && c != path.first()
+                if (occ == -1 || isFar) {
+                    path.add(c); grid[c] = activeColor; lastCell = c
+                    engine.sfx.click(); engine.haptics.tick()
+                }
+            }
         }
-        val occ = grid[c]
-        val isFar = epOf[c] == activeColor && c != path.first()
-        if (occ == -1 || isFar) {
-            path.add(c); grid[c] = activeColor; lastCell = c
-            engine.sfx.click(); engine.haptics.tick()
-            if (isFar) checkSolved()
-        }
+        if (activeColor >= 0) clearIfSolved()
     }
 
-    override fun onRelease(x: Float, y: Float) { activeColor = -1 }
-
-    private fun sameNeighbors(cell: Int, col: Int): Int {
-        val r = cell / N; val c = cell % N; var n = 0
-        if (r > 0 && grid[(r - 1) * N + c] == col) n++
-        if (r < N - 1 && grid[(r + 1) * N + c] == col) n++
-        if (c > 0 && grid[r * N + (c - 1)] == col) n++
-        if (c < N - 1 && grid[r * N + (c + 1)] == col) n++
-        return n
+    override fun onRelease(x: Float, y: Float) {
+        if (activeColor >= 0) clearIfSolved()
+        activeColor = -1
     }
 
-    private fun checkSolved() {
-        for (i in 0 until N * N) if (grid[i] < 0) return
-        for (k in 0 until K) {
-            // endpoints degree 1, middles degree 2, connected
-            if (sameNeighbors(ep[k][0], k) != 1 || sameNeighbors(ep[k][1], k) != 1) return
-            for (i in 0 until N * N) if (grid[i] == k && epOf[i] != k && sameNeighbors(i, k) != 2) return
+    /** True when the pipe runs from one dot and its head touches the other. The head may sit on the dot or on the cell beside it — the stroke already meets the dot there. */
+    private fun reaches(k: Int): Boolean {
+        val p = paths[k]
+        if (p.isEmpty()) return false
+        val target = when (p.first()) {
+            ep[k][0] -> ep[k][1]
+            ep[k][1] -> ep[k][0]
+            else -> return false
         }
+        val head = p.last()
+        if (head != target && (!adjacent(head, target) || p.contains(target))) return false
+        for (i in 1 until p.size) if (!adjacent(p[i - 1], p[i])) return false
+        return true
+    }
+
+    /** Every pair linked: score, add time, and deal the next board. */
+    private fun clearIfSolved(): Boolean {
+        for (k in 0 until K) if (!reaches(k)) return false
         solvedCount++
         addScore(120); timeLeft += 20f
         engine.sfx.success(); engine.haptics.success(); flash(accent, 0.25f)
         build()
+        return true
     }
 
     override fun onDraw(c: Canvas, s: ScreenInfo) {
