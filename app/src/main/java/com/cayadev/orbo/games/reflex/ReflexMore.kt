@@ -710,8 +710,13 @@ class PeakGame : ReflexRound(meta()) {
         val base = Mathx.lerp(0.28f, 0.72f, ramp())
         for (i in 0 until 3) {
             hgt[i] = 0f
-            rate[i] = base * Mathx.rand(0.55f, 1.25f)
+            rate[i] = base * Mathx.rand(0.55f, 1.15f)
         }
+        var leader = 0
+        for (i in 1 until 3) if (rate[i] > rate[leader]) leader = i
+        var second = 0f
+        for (i in 0 until 3) if (i != leader && rate[i] > second) second = rate[i]
+        if (rate[leader] < second * 1.15f) rate[leader] = second * 1.15f
     }
 
     override fun onStep(dt: Float) {

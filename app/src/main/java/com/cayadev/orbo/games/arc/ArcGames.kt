@@ -44,8 +44,8 @@ abstract class ArcGame(meta: GameMeta) : ArcadeGame(meta) {
     override fun onDrawHud(c: Canvas, s: ScreenInfo) {
         if (state != GState.PLAYING) return
         val gap = s.px(0.05f)
-        val y = s.h * 0.14f
-        val x0 = s.cx - gap
+        val y = s.h * 0.22f
+        val x0 = s.cx + s.px(0.16f)
         for (i in 0 until 3) {
             val x = x0 + i * gap
             if (i < lives) Draw.fillCircle(c, x, y, s.px(0.016f), Palette.red)
@@ -61,7 +61,6 @@ private fun arcMeta(
 /** A bob swings past the bottom of its arc. Tap the lower rim as it passes centre. */
 class SwingGame : ArcGame(meta()) {
     private var phase = 0f
-    private var gate = 0.28f
     private var inGate = false
     private var caught = false
 
@@ -69,16 +68,17 @@ class SwingGame : ArcGame(meta()) {
 
     override fun onDeal() {
         phase = 0f
-        gate = Mathx.lerp(0.42f, 0.28f, ramp())
         inGate = false
         caught = false
     }
+
+    private fun gateNow(): Float = Mathx.lerp(0.42f, 0.28f, ramp())
 
     private fun bobAngle(): Float = Mathx.sinf(phase) * Mathx.lerp(0.85f, 1.15f, ramp())
 
     override fun onStep(dt: Float) {
         phase += Mathx.lerp(1.5f, 2.6f, ramp()) * dt
-        val inside = abs(bobAngle()) <= gate
+        val inside = abs(bobAngle()) <= gateNow()
         if (inside && !inGate) { inGate = true; caught = false }
         if (!inside && inGate) {
             inGate = false
@@ -122,7 +122,6 @@ class SwingGame : ArcGame(meta()) {
 class LoopGame : ArcGame(meta()) {
     private var ball = 0f
     private var gap = 1.2f
-    private var width = 0.7f
     private var travel = 0f
     private var lock = 0f
 
@@ -131,16 +130,17 @@ class LoopGame : ArcGame(meta()) {
     override fun onDeal() {
         ball = 0f
         gap = Mathx.rand(0f, Mathx.TAU)
-        width = Mathx.lerp(0.95f, 0.55f, ramp())
         travel = 0f
         lock = 0f
     }
+
+    private fun gapWidth(): Float = Mathx.lerp(0.95f, 0.55f, ramp())
 
     private fun aligned(): Boolean {
         var d = ball - gap
         while (d > Math.PI) d -= Mathx.TAU
         while (d < -Math.PI) d += Mathx.TAU
-        return abs(d) <= width * 0.5f
+        return abs(d) <= gapWidth() * 0.5f
     }
 
     override fun onStep(dt: Float) {
@@ -172,6 +172,7 @@ class LoopGame : ArcGame(meta()) {
         Draw.vignette(c, s, Palette.bgSoft, Palette.bg)
         if (state == GState.READY) return
         val rad = s.r * 0.58f
+        val width = gapWidth()
         val start = Math.toDegrees((gap + width * 0.5f).toDouble()).toFloat()
         val sweep = Math.toDegrees((Mathx.TAU - width).toDouble()).toFloat()
         Draw.arc(c, s.cx, s.cy, rad, start, sweep, Palette.alpha(Palette.text, 0.35f), s.px(0.016f))
@@ -231,6 +232,12 @@ class ThrowGame : ArcGame(meta()) {
         Draw.strokeCircle(c, s.cx, s.cy, rad, Palette.alpha(accent, 0.35f), s.px(0.02f))
         Draw.strokeCircle(c, s.cx, s.cy, rad * 0.58f, Palette.alpha(accent, 0.55f), s.px(0.012f))
         Draw.fillCircle(c, s.cx, s.cy, rad * 0.22f, Palette.alpha(Palette.mint, 0.85f))
+        val span = 2.3f
+        val bull = Math.toDegrees((0.06f * span).toDouble()).toFloat()
+        val board = Math.toDegrees((0.24f * span).toDouble()).toFloat()
+        Draw.arc(c, s.cx, s.cy, rad, -90f - board, board * 2f, Palette.alpha(accent, 0.9f), s.px(0.018f))
+        Draw.arc(c, s.cx, s.cy, rad, -90f - bull, bull * 2f, Palette.gold, s.px(0.028f))
+        Draw.roundRectCentered(c, s.cx, s.h * 0.78f, s.px(0.34f), s.px(0.045f), s.px(0.02f), Palette.alpha(accent, if (cool > 0f) 0.15f else 0.4f))
         val ang = Mathx.lerp(-1.15f, 1.15f, pos) - Mathx.TAU / 4f
         val nx = s.cx + Mathx.cosf(ang) * rad
         val ny = s.cy + Mathx.sinf(ang) * rad
