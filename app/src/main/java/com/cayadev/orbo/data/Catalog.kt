@@ -15,7 +15,8 @@ object Catalog {
     fun games(): List<GameMeta> = all
     fun byId(id: String): GameMeta? = all.firstOrNull { it.id == id }
     fun inCategory(cat: Category): List<GameMeta> =
-        if (cat == Category.FEATURED) all.filter { it.featured } else all.filter { it.category == cat }
+        if (cat == Category.FEATURED) all.filter { it.featured }
+        else all.filter { it.category == cat || it.alsoIn == cat }
     fun count(cat: Category): Int = inCategory(cat).size
 
     /** Categories that currently contain at least one entry, in enum order. */

@@ -301,7 +301,11 @@ class GeoLeapRunner(private val level: Int) : Scene() {
         val t = (beat % 10f)
         Draw.textCentered(c, Loc.t("LEVEL"), s.cx, s.h * 0.34f, s.px(0.05f), Palette.textDim, Fonts.mono, letterSpacing = 0.2f)
         Draw.textCentered(c, Loc.t("COMPLETE"), s.cx, s.h * 0.45f, s.px(0.09f), def.accent, Fonts.display)
-        Draw.textCentered(c, "★ $attempts ${Loc.t("attempts")} ★", s.cx, s.h * 0.57f, s.px(0.04f), Palette.gold, Fonts.mono)
+        val tries = "$attempts ${Loc.t("attempts")}"
+        Draw.textCentered(c, tries, s.cx, s.h * 0.57f, s.px(0.04f), Palette.gold, Fonts.mono)
+        val half = Draw.measure(tries, s.px(0.04f), Fonts.mono) / 2f + s.px(0.028f)
+        Draw.star(c, s.cx - half, s.h * 0.57f, s.px(0.014f), Palette.gold)
+        Draw.star(c, s.cx + half, s.h * 0.57f, s.px(0.014f), Palette.gold)
         Ui.pill(c, s.cx, s.h * 0.72f, s.px(0.5f), s.px(0.13f), Loc.t("CONTINUE"), def.accent, true)
     }
 

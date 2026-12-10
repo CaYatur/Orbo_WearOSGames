@@ -21,7 +21,6 @@ class PairsGame : ArcadeGame(meta()) {
     private val cols = 4
     private val rows = 4
     private val n = cols * rows
-    private val glyphs = arrayOf("●", "■", "▲", "◆", "★", "✚", "✦", "☾")
     private val cols8 = intArrayOf(
         Palette.mint, Palette.pink, Palette.amber, Palette.cyan,
         Palette.violet, Palette.lime, Palette.orange, Palette.blue
@@ -106,14 +105,48 @@ class PairsGame : ArcadeGame(meta()) {
             val pop = 1f + 0.12f * flipFx[i].coerceIn(0f, 1f)
             if (matched[i]) {
                 Draw.roundRectCentered(c, cx, cy, side, side, side * 0.22f, Palette.alpha(cols8[symbol[i]], 0.18f))
-                Draw.textCentered(c, glyphs[symbol[i]], cx, cy, side * 0.5f, Palette.alpha(cols8[symbol[i]], 0.5f), Fonts.display)
+                drawMark(c, symbol[i], cx, cy, side * 0.28f, Palette.alpha(cols8[symbol[i]], 0.7f), Palette.bg)
             } else if (faceUp[i]) {
                 Draw.roundRectCentered(c, cx, cy, side * pop, side * pop, side * 0.22f, Palette.alpha(cols8[symbol[i]], 0.92f))
-                Draw.textCentered(c, glyphs[symbol[i]], cx, cy, side * 0.55f, Palette.bg, Fonts.display)
+                drawMark(c, symbol[i], cx, cy, side * 0.30f, Palette.bg, cols8[symbol[i]])
             } else {
                 Draw.roundRectCentered(c, cx, cy, side, side, side * 0.22f, Palette.panelHi)
                 Draw.roundRectStroke(c, cx - side / 2, cy - side / 2, side, side, side * 0.22f, Palette.alpha(Palette.line, 0.8f), s.dp(1.4f))
                 Draw.fillCircle(c, cx, cy, side * 0.10f, Palette.alpha(accent, 0.4f))
+            }
+        }
+    }
+
+    private fun drawMark(c: Canvas, kind: Int, cx: Float, cy: Float, size: Float, color: Int, cut: Int) {
+        when (kind) {
+            0 -> Draw.fillCircle(c, cx, cy, size, color)
+            1 -> Draw.roundRectCentered(c, cx, cy, size * 1.7f, size * 1.7f, size * 0.15f, color)
+            2 -> Draw.polygon(
+                c,
+                floatArrayOf(cx, cx + size, cx - size),
+                floatArrayOf(cy - size, cy + size * 0.75f, cy + size * 0.75f),
+                color
+            )
+            3 -> Draw.polygon(
+                c,
+                floatArrayOf(cx, cx + size, cx, cx - size),
+                floatArrayOf(cy - size, cy, cy + size, cy),
+                color
+            )
+            4 -> Draw.star(c, cx, cy, size, color)
+            5 -> {
+                Draw.line(c, cx - size, cy, cx + size, cy, color, size * 0.28f)
+                Draw.line(c, cx, cy - size, cx, cy + size, color, size * 0.28f)
+            }
+            6 -> {
+                for (k in 0 until 4) {
+                    val a = k * Mathx.TAU / 4f
+                    Draw.line(c, cx, cy, cx + Mathx.cosf(a) * size, cy + Mathx.sinf(a) * size, color, size * 0.22f)
+                }
+            }
+            else -> {
+                Draw.fillCircle(c, cx - size * 0.15f, cy, size, color)
+                Draw.fillCircle(c, cx + size * 0.35f, cy - size * 0.1f, size * 0.82f, cut)
             }
         }
     }

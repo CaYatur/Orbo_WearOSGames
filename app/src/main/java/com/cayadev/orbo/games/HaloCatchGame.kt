@@ -30,7 +30,7 @@ class HaloCatchGame : ArcadeGame(meta()) {
     private var lives = 3
     private var combo = 0
 
-    override val controlHint = "HOLD A SIDE TO SPIN"
+    override val controlHint = "HOLD THE RIM TO SPIN"
 
     override fun onReset() {
         orbs.clear(); ang = -1.2f; dir = 0f; lives = 3; combo = 0; spawn = 0.4f; spin = 2.3f
@@ -85,8 +85,14 @@ class HaloCatchGame : ArcadeGame(meta()) {
         }
     }
 
-    override fun onPress(x: Float, y: Float) { dir = if (x < sc.cx) -1f else 1f }
-    override fun onDrag(x: Float, y: Float) { dir = if (x < sc.cx) -1f else 1f }
+    /** Centre touches do not spin, so the orbs stay visible under the finger. */
+    private fun side(x: Float, y: Float): Float {
+        if (Mathx.dist(x, y, sc.cx, sc.cy) < sc.px(0.22f)) return 0f
+        return if (x < sc.cx) -1f else 1f
+    }
+
+    override fun onPress(x: Float, y: Float) { dir = side(x, y) }
+    override fun onDrag(x: Float, y: Float) { dir = side(x, y) }
     override fun onRelease(x: Float, y: Float) { dir = 0f }
 
     override fun onDraw(c: Canvas, s: ScreenInfo) {
@@ -95,6 +101,8 @@ class HaloCatchGame : ArcadeGame(meta()) {
         if (state == GState.READY) return
         val ring = orbitR()
         Draw.strokeCircle(c, s.cx, s.cy, ring, Palette.line, s.px(0.008f))
+        Draw.arc(c, s.cx, s.cy, ring + s.px(0.04f), 110f, 70f, Palette.alpha(accent, if (dir < 0f) 0.85f else 0.28f), s.px(0.012f))
+        Draw.arc(c, s.cx, s.cy, ring + s.px(0.04f), -20f, 70f, Palette.alpha(accent, if (dir > 0f) 0.85f else 0.28f), s.px(0.012f))
         for (o in orbs) {
             val x = s.cx + Mathx.cosf(o.ang) * o.rad
             val y = s.cy + Mathx.sinf(o.ang) * o.rad

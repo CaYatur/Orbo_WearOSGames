@@ -8,6 +8,8 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * Stateless drawing helpers. All rendering happens on the UI thread, so a single shared
@@ -118,6 +120,40 @@ object Draw {
     fun measure(str: String, size: Float, font: Typeface = Fonts.bodyBold, letterSpacing: Float = 0f): Float {
         reset(); paint.textSize = size; paint.typeface = font; paint.letterSpacing = letterSpacing
         return paint.measureText(str)
+    }
+
+    /** Five-point star. Pointed up. Drawn, so it does not depend on an emoji font. */
+    fun star(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
+        val xs = FloatArray(10)
+        val ys = FloatArray(10)
+        val inner = r * 0.4f
+        for (i in 0 until 10) {
+            val a = -Math.PI / 2.0 + i * Math.PI / 5.0
+            val rad = if (i % 2 == 0) r else inner
+            xs[i] = cx + (cos(a) * rad).toFloat()
+            ys[i] = cy + (sin(a) * rad).toFloat()
+        }
+        polygon(c, xs, ys, color)
+    }
+
+    /** Play mark, pointed right, centred on cx, cy. */
+    fun playTriangle(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
+        polygon(
+            c,
+            floatArrayOf(cx + r * 0.72f, cx - r * 0.48f, cx - r * 0.48f),
+            floatArrayOf(cy, cy - r * 0.62f, cy + r * 0.62f),
+            color
+        )
+    }
+
+    fun polygon(c: Canvas, xs: FloatArray, ys: FloatArray, color: Int) {
+        if (xs.isEmpty()) return
+        reset(); paint.color = color
+        path.rewind()
+        path.moveTo(xs[0], ys[0])
+        for (i in 1 until xs.size) path.lineTo(xs[i], ys[i])
+        path.close()
+        c.drawPath(path, paint)
     }
 
     /** Largest size ≤ [size] whose rendered width fits [maxWidth] (text width scales ~linearly). */

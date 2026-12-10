@@ -102,7 +102,7 @@ class HomeScene : Scene() {
         val iconR = ph * 0.30f
         val iconX = x + ph * 0.5f
         Ui.iconDisc(c, iconX, cy, iconR, cat.accent, focus)
-        Draw.textCentered(c, cat.glyph, iconX, cy, iconR * 1.05f, cat.accent, Fonts.display)
+        CategoryIcons.draw(c, cat, iconX, cy, iconR * 0.62f, Palette.text)
 
         val textX = iconX + iconR + ph * 0.28f
         Draw.text(c, Loc.t(cat.title), textX, cy - ph * 0.04f, ph * 0.27f, Palette.text, Paint.Align.LEFT, Fonts.display)

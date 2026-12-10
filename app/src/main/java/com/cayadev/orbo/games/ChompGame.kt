@@ -18,7 +18,7 @@ import com.cayadev.orbo.game.ArcadeGame
  * Tap a square to eat it and everything up and to the right. Whoever eats the
  * poison loses. The AI plays the solved game, and every board is winnable.
  */
-class ChompGame : ArcadeGame(meta()) {
+class ChompGame(private var vsFriend: Boolean = false) : ArcadeGame(meta()) {
 
     private var w = 3
     private var h = 3
@@ -32,6 +32,9 @@ class ChompGame : ArcadeGame(meta()) {
     private val memo = HashMap<Int, Boolean>()
 
     override val controlHint = "BITE AWAY FROM THE POISON"
+    private var overTitle = "GAME OVER"
+    override val gameOverTitle get() = overTitle
+    override val readyHintVisible = false
 
     override fun onReset() { level = 0; memo.clear(); deal() }
 
@@ -82,10 +85,18 @@ class ChompGame : ArcadeGame(meta()) {
 
     private fun play(x: Int, y: Int, who: Int) {
         if (!alive(x, y) || ended) return
-        if (x == 0 && y == 0) { finish(who == 2); return }
+        if (x == 0 && y == 0) {
+            if (vsFriend) overTitle = if (who == 1) "P2 WINS" else "P1 WINS"
+            finish(if (vsFriend) true else who == 2)
+            return
+        }
         bits = bite(bits, x, y)
         engine.sfx.click(); engine.haptics.light()
-        if (bits == 0) { finish(who == 1); return }
+        if (bits == 0) {
+            if (vsFriend) overTitle = if (who == 1) "P1 WINS" else "P2 WINS"
+            finish(if (vsFriend) true else who == 1)
+            return
+        }
         turn = 3 - who
         aiT = 0f
     }
@@ -107,10 +118,13 @@ class ChompGame : ArcadeGame(meta()) {
     override fun onStep(dt: Float) {
         if (ended) {
             endT -= dt
-            if (endT <= 0f) { if (playerWon) { level++; deal() } else gameOver() }
+            if (endT <= 0f) {
+                if (vsFriend) gameOver()
+                else if (playerWon) { level++; deal() } else gameOver()
+            }
             return
         }
-        if (turn == 2) { aiT += dt; if (aiT > 0.45f) ai() }
+        if (!vsFriend && turn == 2) { aiT += dt; if (aiT > 0.45f) ai() }
     }
 
     private fun cellGeom(s: ScreenInfo): FloatArray {
@@ -120,13 +134,13 @@ class ChompGame : ArcadeGame(meta()) {
     }
 
     override fun onTapWorld(x: Float, y: Float) {
-        if (ended || turn != 1) return
+        if (ended || (!vsFriend && turn != 1)) return
         val g = cellGeom(sc)
         val cx = ((x - g[0]) / g[2]).toInt()
         val cy = ((y - g[1]) / g[2]).toInt()
         if (cx !in 0 until w || cy !in 0 until h) return
         val row = h - 1 - cy
-        play(cx, row, 1)
+        play(cx, row, if (vsFriend) turn else 1)
     }
 
     override fun onDraw(c: Canvas, s: ScreenInfo) {
@@ -144,8 +158,10 @@ class ChompGame : ArcadeGame(meta()) {
             )
         }
         val label = when {
+            ended && vsFriend -> Loc.t(overTitle)
             ended && playerWon -> Loc.t("YOU WIN")
             ended -> Loc.t("AI WINS")
+            vsFriend -> Loc.t(if (turn == 1) "P1" else "P2")
             turn == 2 -> Loc.t("AI…")
             else -> Loc.t("YOUR TURN")
         }
@@ -154,6 +170,14 @@ class ChompGame : ArcadeGame(meta()) {
 
     override fun drawScoreHud(c: Canvas, s: ScreenInfo) {
         Draw.textCentered(c, "$score", s.cx, s.h * 0.12f, s.px(0.06f), Palette.text, Fonts.display)
+    }
+
+    override fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onDrawOverExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onReadyTap(x: Float, y: Float): Boolean {
+        val hit = VersusUi.hit(sc, x, y) ?: return false
+        if (vsFriend != hit) { vsFriend = hit; engine.sfx.click(); engine.haptics.light() }
+        return true
     }
 
     companion object {
@@ -170,7 +194,9 @@ class ChompGame : ArcadeGame(meta()) {
                 Draw.roundRect(c, cx - size * 0.3f, cy + size * 0.04f, size * 0.22f, size * 0.22f, size * 0.04f, color)
                 Draw.roundRect(c, cx - size * 0.04f, cy + size * 0.04f, size * 0.22f, size * 0.22f, size * 0.04f, color)
             },
-            create = { ChompGame() },
+            create = { ChompGame(false) },
+            alsoIn = Category.PARTY,
+            openFrom = { from -> ChompGame(from == Category.PARTY) },
             featured = true
         )
     }

@@ -32,6 +32,8 @@ class PuttGame : ArcadeGame(meta()) {
     private var hy = 0f
     private var aimX = 0f
     private var aimY = 0f
+    private var startX = 0f
+    private var startY = 0f
     private var dragging = false
     private var rolling = false
     private var sunk = false
@@ -40,7 +42,7 @@ class PuttGame : ArcadeGame(meta()) {
     private var holes = 0
     private var lives = 3
 
-    override val controlHint = "PULL THE BALL, THEN RELEASE"
+    override val controlHint = "PULL FROM THE RIM"
 
     override fun onReset() {
         lives = 3; holes = 0
@@ -64,30 +66,34 @@ class PuttGame : ArcadeGame(meta()) {
 
     private fun speed() = sqrt(vx * vx + vy * vy)
 
+    /** Finger stays outside the green so the hole and the ball stay visible. */
+    private fun onRim(x: Float, y: Float) = Mathx.dist(x, y, sc.cx, sc.cy) >= fieldR * 0.98f
+
     override fun onPress(x: Float, y: Float) {
-        if (rolling || sunk) return
-        if (Mathx.dist(x, y, bx, by) <= ballR * 3.2f) {
-            dragging = true; aimX = x; aimY = y
-        }
+        if (rolling || sunk || !onRim(x, y)) return
+        dragging = true
+        startX = x; startY = y; aimX = x; aimY = y
     }
 
     override fun onDrag(x: Float, y: Float) {
-        if (!dragging) return
+        if (!dragging || !onRim(x, y)) return
         aimX = x; aimY = y
     }
 
     override fun onRelease(x: Float, y: Float) {
         if (!dragging) return
         dragging = false
-        aimX = x; aimY = y
-        val pull = Mathx.dist(aimX, aimY, bx, by)
-        val max = sc.px(0.34f)
-        if (pull < sc.px(0.05f)) return
-        val d = pull.coerceAtLeast(1f)
-        val power = (pull / max).coerceAtMost(1f)
+        if (onRim(x, y)) { aimX = x; aimY = y }
+        val pull = Mathx.dist(aimX, aimY, startX, startY)
+        val power = (pull / sc.px(0.20f)).coerceIn(0f, 1f)
+        if (power < 0.12f) return
+        val dx = bx - aimX
+        val dy = by - aimY
+        val d = sqrt(dx * dx + dy * dy)
+        if (d < 1f) return
         val spd = sc.px(1.55f) * power
-        vx = (bx - aimX) / d * spd
-        vy = (by - aimY) / d * spd
+        vx = dx / d * spd
+        vy = dy / d * spd
         strokes++
         rolling = true
         engine.sfx.swoosh(); engine.haptics.light()
@@ -153,10 +159,14 @@ class PuttGame : ArcadeGame(meta()) {
         Draw.strokeCircle(c, hx, hy, holeR, Palette.gold, s.px(0.006f))
         Draw.line(c, hx, hy - holeR, hx, hy - holeR - s.px(0.06f), Palette.gold, s.px(0.006f))
         if (dragging) {
-            val pull = Mathx.dist(aimX, aimY, bx, by).coerceAtMost(s.px(0.34f))
-            val d = Mathx.dist(aimX, aimY, bx, by).coerceAtLeast(1f)
-            val lx = bx + (bx - aimX) / d * pull
-            val ly = by + (by - aimY) / d * pull
+            val pull = Mathx.dist(aimX, aimY, startX, startY)
+            val power = (pull / s.px(0.20f)).coerceIn(0f, 1f)
+            val dx = bx - aimX
+            val dy = by - aimY
+            val d = sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
+            val len = s.px(0.04f) + power * s.px(0.16f)
+            val lx = bx + dx / d * len
+            val ly = by + dy / d * len
             Draw.line(c, bx, by, lx, ly, Palette.alpha(Palette.text, 0.7f), s.px(0.006f))
             Draw.fillCircle(c, lx, ly, s.px(0.012f), Palette.text)
         }

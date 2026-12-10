@@ -31,7 +31,7 @@ class ArcherGame : ArcadeGame(meta()) {
     private var lives = 3
     private var rest = 0f
 
-    override val controlHint = "HOLD TO DRAW, RELEASE TO LOOSE"
+    override val controlHint = "HOLD THE BOTTOM TO DRAW"
 
     override fun onReset() {
         lives = 3; holding = false; flying = false; power = 0f; rest = 0f
@@ -80,7 +80,7 @@ class ArcherGame : ArcadeGame(meta()) {
     }
 
     override fun onPress(x: Float, y: Float) {
-        if (flying || rest > 0f) return
+        if (flying || rest > 0f || y < sc.h * 0.68f) return
         holding = true
         power = 0f
     }
@@ -110,6 +110,7 @@ class ArcherGame : ArcadeGame(meta()) {
         Draw.fillCircle(c, s.cx, s.cy, s.px(0.17f), Palette.alpha(Palette.blue, 0.35f))
         Draw.fillCircle(c, s.cx, s.cy, s.px(0.10f), Palette.alpha(Palette.red, 0.8f))
         Draw.fillCircle(c, s.cx, s.cy, s.px(0.05f), Palette.gold)
+        Draw.arc(c, s.cx, s.cy, s.px(0.40f), 55f, 70f, Palette.alpha(accent, if (holding) 0.9f else 0.4f), s.px(0.016f))
         val chev = if (wind >= 0f) ">" else "<"
         val n = (kotlin.math.abs(wind) * 3f).toInt().coerceIn(1, 3)
         Draw.textCentered(c, chev.repeat(n), s.cx, s.h * 0.30f, s.px(0.04f), Palette.gold, Fonts.mono)

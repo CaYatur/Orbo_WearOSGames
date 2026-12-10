@@ -106,11 +106,15 @@ import com.cayadev.orbo.games.BetweenGame
 import com.cayadev.orbo.games.SnapGame
 import com.cayadev.orbo.games.TurnMatchGame
 import com.cayadev.orbo.games.ParityGame
+import com.cayadev.orbo.games.party.CometGame
 import com.cayadev.orbo.games.party.EchoDuelGame
 import com.cayadev.orbo.games.party.HighCardGame
 import com.cayadev.orbo.games.party.HotPotatoGame
 import com.cayadev.orbo.games.party.MashOffGame
 import com.cayadev.orbo.games.party.StopDuelGame
+import com.cayadev.orbo.games.party.TakeTwoGame
+import com.cayadev.orbo.games.party.TowerGame
+import com.cayadev.orbo.games.party.TugGame
 import com.cayadev.orbo.games.party.WedgeWarGame
 import com.cayadev.orbo.games.sport.ArcherGame
 import com.cayadev.orbo.games.sport.PinsGame
@@ -260,6 +264,10 @@ object GameRegistry {
         Catalog.register(MashOffGame.meta())
         Catalog.register(HighCardGame.meta())
         Catalog.register(EchoDuelGame.meta())
+        Catalog.register(TugGame.meta())
+        Catalog.register(TakeTwoGame.meta())
+        Catalog.register(CometGame.meta())
+        Catalog.register(TowerGame.meta())
         // --- Sport ---
         Catalog.register(PuttGame.meta())          // BIG · featured
         Catalog.register(SkimGame.meta())

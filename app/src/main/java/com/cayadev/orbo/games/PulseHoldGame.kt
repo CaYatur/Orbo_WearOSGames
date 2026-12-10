@@ -30,7 +30,7 @@ class PulseHoldGame : ArcadeGame(meta()) {
     private var combo = 0
     private var flashOk = 0f
 
-    override val controlHint = "HOLD, RELEASE IN THE BAND"
+    override val controlHint = "HOLD THE BOTTOM, RELEASE IN THE BAND"
 
     override fun onReset() {
         lives = 3; combo = 0; speed = 0.42f; holding = false; flashOk = 0f
@@ -62,7 +62,10 @@ class PulseHoldGame : ArcadeGame(meta()) {
         if (lives <= 0) gameOver() else arm()
     }
 
-    override fun onPress(x: Float, y: Float) { if (!holding && fill <= 0f) holding = true }
+    override fun onPress(x: Float, y: Float) {
+        if (y < sc.h * 0.62f) return
+        if (!holding && fill <= 0f) holding = true
+    }
 
     override fun onRelease(x: Float, y: Float) {
         if (!holding) return
@@ -93,6 +96,7 @@ class PulseHoldGame : ArcadeGame(meta()) {
             val col = if (abs(fill - bandC) <= bandH) Palette.mint else accent
             Draw.arc(c, s.cx, s.cy, rad, -90f, fill * 360f, col, w * 0.72f)
         }
+        Draw.arc(c, s.cx, s.cy, s.px(0.40f), 52f, 76f, Palette.alpha(accent, if (holding) 0.9f else 0.4f), s.px(0.016f))
         val label = if (holding) Loc.t("RELEASE") else Loc.t("HOLD")
         Draw.textCentered(c, label, s.cx, s.cy, s.px(0.055f), if (holding) Palette.mint else Palette.textDim, Fonts.display)
         if (!holding) {

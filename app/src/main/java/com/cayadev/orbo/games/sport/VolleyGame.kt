@@ -30,7 +30,7 @@ class VolleyGame : ArcadeGame(meta()) {
     private var lives = 3
     private var combo = 0
 
-    override val controlHint = "DRAG TO KEEP THE BALL UP"
+    override val controlHint = "DRAG LOW TO MOVE THE PADDLE"
 
     override fun onReset() {
         lives = 3; combo = 0
@@ -54,8 +54,13 @@ class VolleyGame : ArcadeGame(meta()) {
     private fun leftLim(s: ScreenInfo) = s.cx - s.px(if (s.isRound) 0.30f else 0.38f)
     private fun rightLim(s: ScreenInfo) = s.cx + s.px(if (s.isRound) 0.30f else 0.38f)
 
-    override fun onPress(x: Float, y: Float) { pad = x.coerceIn(leftLim(sc), rightLim(sc)) }
-    override fun onDrag(x: Float, y: Float) { pad = x.coerceIn(leftLim(sc), rightLim(sc)) }
+    private fun aimPad(x: Float, y: Float) {
+        if (y < sc.h * 0.62f) return
+        pad = x.coerceIn(leftLim(sc), rightLim(sc))
+    }
+
+    override fun onPress(x: Float, y: Float) = aimPad(x, y)
+    override fun onDrag(x: Float, y: Float) = aimPad(x, y)
 
     private fun miss() {
         lives--; combo = 0
@@ -108,6 +113,7 @@ class VolleyGame : ArcadeGame(meta()) {
         if (state == GState.READY) return
         val pw = s.px(0.16f)
         Draw.roundRectCentered(c, pocket, s.h * 0.24f, pw, s.px(0.035f), s.px(0.012f), Palette.alpha(Palette.gold, 0.85f))
+        Draw.line(c, leftLim(s), s.h * 0.64f, rightLim(s), s.h * 0.64f, Palette.alpha(accent, 0.35f), s.px(0.006f))
         Draw.roundRectCentered(c, pad, padY(), padW(), s.px(0.028f), s.px(0.012f), accent)
         Draw.glow(c, bx, by, ballR() * 2.4f, Palette.text, 0.35f)
         Draw.fillCircle(c, bx, by, ballR(), Palette.text)

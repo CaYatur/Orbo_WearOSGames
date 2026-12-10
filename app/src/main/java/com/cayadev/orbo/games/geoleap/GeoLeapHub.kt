@@ -71,7 +71,7 @@ class GeoLeapHub : Scene() {
         val best = engine.scores.getInt("geo_best_$i", 0)
         val sub = if (open) "${Loc.t("BEST")} $best%" else Loc.t("LOCKED")
         Draw.text(c, sub, textX, cy + h * 0.25f, h * 0.15f, if (open) accent else Palette.textFaint, Paint.Align.LEFT, Fonts.mono)
-        if (engine.scores.getBool("geo_done_$i", false)) Ui.chip(c, x + w - h * 0.4f, cy, "★", Palette.gold, 0.03f, s)
+        if (engine.scores.getBool("geo_done_$i", false)) Draw.star(c, x + w - h * 0.4f, cy, h * 0.12f, Palette.gold)
     }
 
     override fun onDown(x: Float, y: Float) {

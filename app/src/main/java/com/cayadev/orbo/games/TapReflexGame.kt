@@ -137,7 +137,7 @@ class TapReflexGame : ArcadeGame(meta()) {
 
         // type glyph
         when (kind) {
-            Kind.GOLD -> Draw.textCentered(c, "★", tx, ty, popR * 0.9f, Palette.bg, Fonts.display)
+            Kind.GOLD -> Draw.star(c, tx, ty, popR * 0.42f, Palette.bg)
             Kind.BOMB -> {
                 val rr = popR * 0.34f
                 Draw.line(c, tx - rr, ty - rr, tx + rr, ty + rr, Palette.bg, popR * 0.12f)

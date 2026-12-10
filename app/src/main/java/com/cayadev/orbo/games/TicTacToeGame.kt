@@ -17,7 +17,7 @@ import com.cayadev.orbo.game.ArcadeGame
  * Tic-Tac-Toe — beat the AI to extend your win streak. The longer you survive, the sharper the
  * opponent plays (random blunders early, near-perfect minimax later). A draw or loss ends the run.
  */
-class TicTacToeGame : ArcadeGame(meta()) {
+class TicTacToeGame(private var vsFriend: Boolean = false) : ArcadeGame(meta()) {
 
     private val board = IntArray(9)  // 0 empty, 1 player(X), 2 ai(O)
     private var playerTurn = true
@@ -27,12 +27,16 @@ class TicTacToeGame : ArcadeGame(meta()) {
     private var roundFx = 0f
 
     override val controlHint = "TAP A CELL · YOU ARE X"
+    private var overTitle = "GAME OVER"
+    override val gameOverTitle get() = overTitle
+    override val readyHintVisible = false
+    private var mark = 1
 
     override fun onReset() { newRound() }
 
     private fun newRound() {
         for (i in 0 until 9) board[i] = 0
-        playerTurn = true; aiTimer = 0f; winLine = -1; roundFx = 0f
+        playerTurn = true; aiTimer = 0f; winLine = -1; roundFx = 0f; mark = 1
     }
 
     private fun gridGeom(s: ScreenInfo): FloatArray {
@@ -49,21 +53,22 @@ class TicTacToeGame : ArcadeGame(meta()) {
             if (scheduleNext <= 0f && winner() == 1) newRound()
             return
         }
-        if (!playerTurn && winner() == 0) {
+        if (!vsFriend && !playerTurn && winner() == 0) {
             aiTimer -= dt
             if (aiTimer <= 0f) aiMove()
         }
     }
 
     override fun onTapWorld(x: Float, y: Float) {
-        if (!playerTurn || winner() != 0) return
+        if (winner() != 0 || (!vsFriend && !playerTurn)) return
         val g = gridGeom(sc); val cell = g[2]
         val cx = ((x - g[0]) / cell).toInt(); val cy = ((y - g[1]) / cell).toInt()
         if (cx in 0..2 && cy in 0..2) {
             val idx = cy * 3 + cx
             if (board[idx] == 0) {
-                board[idx] = 1; engine.sfx.click(); engine.haptics.light()
-                playerTurn = false; aiTimer = 0.45f
+                board[idx] = if (vsFriend) mark else 1
+                engine.sfx.click(); engine.haptics.light()
+                if (vsFriend) mark = 3 - mark else { playerTurn = false; aiTimer = 0.45f }
                 evaluate()
             }
         }
@@ -129,6 +134,14 @@ class TicTacToeGame : ArcadeGame(meta()) {
         val w = winner()
         if (w == 0) return
         winLine = lines.indexOfFirst { val a = board[it[0]]; a != 0 && a == board[it[1]] && a == board[it[2]] }
+        if (vsFriend && (w == 1 || w == 2)) {
+            overTitle = if (w == 1) "P1 WINS" else "P2 WINS"
+            winColor = if (w == 1) accent else Palette.pink
+            addScore(1); engine.sfx.success(); engine.haptics.success()
+            gameOver()
+            return
+        }
+        if (vsFriend && w == 3) { newRound(); return }
         when (w) {
             1 -> {  // player won this round
                 winColor = accent
@@ -185,6 +198,14 @@ class TicTacToeGame : ArcadeGame(meta()) {
         Draw.textCentered(c, "${Loc.t("STREAK")} $score", s.cx, s.h * 0.12f, s.px(0.05f), Palette.alpha(Palette.text, 0.85f), Fonts.mono)
     }
 
+    override fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onDrawOverExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onReadyTap(x: Float, y: Float): Boolean {
+        val hit = VersusUi.hit(sc, x, y) ?: return false
+        if (vsFriend != hit) { vsFriend = hit; engine.sfx.click(); engine.haptics.light() }
+        return true
+    }
+
     companion object {
         fun meta() = GameMeta(
             id = "tictactoe",
@@ -203,7 +224,9 @@ class TicTacToeGame : ArcadeGame(meta()) {
                 Draw.line(c, cx - s2 * 0.1f, cy - s2 * 0.75f, cx - s2 * 0.75f, cy - s2 * 0.1f, color, size * 0.05f)
                 Draw.strokeCircle(c, cx + s2 * 0.42f, cy + s2 * 0.42f, s2 * 0.32f, Palette.pink, size * 0.05f)
             },
-            create = { TicTacToeGame() }
+            create = { TicTacToeGame(false) },
+            alsoIn = Category.PARTY,
+            openFrom = { from -> TicTacToeGame(from == Category.PARTY) }
         )
     }
 }

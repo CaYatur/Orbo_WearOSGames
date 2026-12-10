@@ -121,7 +121,7 @@ class SnakeNeoGame : ArcadeGame(meta()) {
         val fp = 1f + 0.12f * Mathx.sinf(foodPulse * 6f)
         Draw.glow(c, fcx, fcy, cell * 0.9f * fp, fcol, 0.4f)
         Draw.fillCircle(c, fcx, fcy, cell * 0.32f * fp, fcol)
-        if (golden) Draw.textCentered(c, "★", fcx, fcy, cell * 0.4f, Palette.bg, Fonts.display)
+        if (golden) Draw.star(c, fcx, fcy, cell * 0.2f, Palette.bg)
 
         // snake (interpolated)
         val p = moveT.coerceIn(0f, 1f)

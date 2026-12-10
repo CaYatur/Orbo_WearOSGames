@@ -18,7 +18,7 @@ import com.cayadev.orbo.game.ArcadeGame
  * answers instantly. Win to score and keep your streak alive; a loss ends the run. The board is sized
  * to sit comfortably inside a round face.
  */
-class ConnectFourGame : ArcadeGame(meta()) {
+class ConnectFourGame(private var vsFriend: Boolean = false) : ArcadeGame(meta()) {
 
     private val COLS = 7
     private val ROWS = 6
@@ -30,8 +30,11 @@ class ConnectFourGame : ArcadeGame(meta()) {
     private var dropCol = -1
     private var dropFx = 0f
     private var wins = 0
+    private var overTitle = "GAME OVER"
 
     override val controlHint = "TAP A COLUMN TO DROP"
+    override val readyHintVisible = false
+    override val gameOverTitle get() = overTitle
 
     override fun onReset() { board.fill(0); turn = 1; winner = 0; winLine.clear(); aiTimer = 0f; dropFx = 0f }
 
@@ -98,6 +101,15 @@ class ConnectFourGame : ArcadeGame(meta()) {
 
     private var endTimer = 0f
     private fun onEnd() {
+        if (vsFriend) {
+            if (winner == 1 || winner == 2) {
+                overTitle = if (winner == 1) "P1 WINS" else "P2 WINS"
+                addScore(1)
+                engine.sfx.success(); engine.haptics.success(); flash(if (winner == 1) accent else Palette.cyan, 0.25f)
+            }
+            endTimer = 0.9f
+            return
+        }
         if (winner == 1) { wins++; addScore(100); engine.sfx.success(); engine.haptics.success(); flash(accent, 0.25f) }
         else if (winner == 2) { engine.sfx.fail(); engine.haptics.error(); flash(Palette.red, 0.25f) }
         endTimer = 1.6f
@@ -109,12 +121,13 @@ class ConnectFourGame : ArcadeGame(meta()) {
         if (winner != 0 || endTimer > 0f) {
             endTimer -= dt
             if (endTimer <= 0f) {
-                if (winner == 2) gameOver()
+                if (vsFriend && winner != 0) gameOver()
+                else if (winner == 2) gameOver()
                 else onReset()   // player win or draw -> fresh board
             }
             return
         }
-        if (turn == 2) { aiTimer += dt; if (aiTimer > 0.45f) { aiTimer = 0f; aiMove() } }
+        if (!vsFriend && turn == 2) { aiTimer += dt; if (aiTimer > 0.45f) { aiTimer = 0f; aiMove() } }
     }
 
     private fun side(s: ScreenInfo) = if (s.isRound) s.minDim * 0.66f else s.minDim * 0.92f
@@ -123,10 +136,11 @@ class ConnectFourGame : ArcadeGame(meta()) {
     private fun boardTop(s: ScreenInfo) = s.cy - (cellW(s) * ROWS) / 2f + s.h * 0.02f
 
     override fun onTapWorld(x: Float, y: Float) {
-        if (turn != 1 || winner != 0 || endTimer > 0f) return
+        if (winner != 0 || endTimer > 0f) return
+        if (!vsFriend && turn != 1) return
         val s = sc; val cw = cellW(s)
         val c = ((x - boardLeft(s)) / cw).toInt()
-        if (c in 0 until COLS && !colFull(c)) commit(c, 1)
+        if (c in 0 until COLS && !colFull(c)) commit(c, if (vsFriend) turn else 1)
     }
 
     override fun onDraw(c: Canvas, s: ScreenInfo) {
@@ -142,15 +156,35 @@ class ConnectFourGame : ArcadeGame(meta()) {
             when (v) {
                 0 -> Draw.fillCircle(c, cx, cy, rad, Palette.bg)
                 1 -> { Draw.glow(c, cx, cy, rad * 1.2f, accent, 0.2f); Draw.fillCircle(c, cx, cy, rad, accent) }
-                2 -> { Draw.glow(c, cx, cy, rad * 1.2f, Palette.red, 0.2f); Draw.fillCircle(c, cx, cy, rad, Palette.red) }
+                2 -> {
+                    val col2 = if (vsFriend) Palette.cyan else Palette.red
+                    Draw.glow(c, cx, cy, rad * 1.2f, col2, 0.2f); Draw.fillCircle(c, cx, cy, rad, col2)
+                }
             }
             if (winner != 0 && idx(r, col) in winLine) Draw.strokeCircle(c, cx, cy, rad, Palette.gold, s.dp(3f))
         }
-        if (winner != 0)
-            Draw.textCentered(c, Loc.t(if (winner == 1) "YOU WIN" else "AI WINS"), s.cx, s.h * 0.93f, s.px(0.055f),
-                if (winner == 1) accent else Palette.red, Fonts.display)
-        else if (turn == 2)
-            Draw.textCentered(c, Loc.t("AI…"), s.cx, s.h * 0.93f, s.px(0.04f), Palette.textDim, Fonts.mono)
+        val banner = when {
+            winner == 1 && vsFriend -> "P1 WINS"
+            winner == 2 && vsFriend -> "P2 WINS"
+            winner == 1 -> "YOU WIN"
+            winner == 2 -> "AI WINS"
+            vsFriend -> if (turn == 1) "P1" else "P2"
+            turn == 2 -> "AI…"
+            else -> ""
+        }
+        if (banner.isNotEmpty()) {
+            val col = if (vsFriend && (winner == 2 || turn == 2)) Palette.cyan else if (winner == 1 || turn == 1) accent else Palette.red
+            Draw.textCentered(c, Loc.t(banner), s.cx, s.h * 0.93f, s.px(if (winner != 0) 0.05f else 0.04f), col, if (winner != 0) Fonts.display else Fonts.mono)
+        }
+    }
+
+    override fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onDrawOverExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+
+    override fun onReadyTap(x: Float, y: Float): Boolean {
+        val hit = VersusUi.hit(sc, x, y) ?: return false
+        if (vsFriend != hit) { vsFriend = hit; engine.sfx.click(); engine.haptics.light() }
+        return true
     }
 
     override fun drawScoreHud(c: Canvas, s: ScreenInfo) {
@@ -169,7 +203,9 @@ class ConnectFourGame : ArcadeGame(meta()) {
                 Draw.roundRectCentered(c, cx, cy, size * 0.9f, size * 0.78f, size * 0.1f, Palette.alpha(Palette.blue, 0.3f))
                 for (i in 0 until 4) Draw.fillCircle(c, cx - size * 0.3f + i * size * 0.2f, cy + size * 0.1f - i * size * 0.06f, size * 0.08f, if (i % 2 == 0) Palette.amber else Palette.red)
             },
-            create = { ConnectFourGame() }
+            create = { ConnectFourGame(false) },
+            alsoIn = Category.PARTY,
+            openFrom = { from -> ConnectFourGame(from == Category.PARTY) }
         )
     }
 }

@@ -17,7 +17,7 @@ import com.cayadev.orbo.game.ArcadeGame
  * Rock Paper Scissors — best your streak against the AI. Pick your throw; ties replay, wins score,
  * losses cost a life. Three lives. The little classic, refined with juicy reveals.
  */
-class RockPaperScissorsGame : ArcadeGame(meta()) {
+class RockPaperScissorsGame(private var vsFriend: Boolean = false) : ArcadeGame(meta()) {
 
     private enum class Phase { CHOOSE, REVEAL }
     private var phase = Phase.CHOOSE
@@ -27,13 +27,31 @@ class RockPaperScissorsGame : ArcadeGame(meta()) {
     private var lives = 3
     private var streak = 0
     private var revealT = 0f
+    private var picker = 1
+    private var hidden = 0
+    private var pts1 = 0
+    private var pts2 = 0
+    private var overTitle = "GAME OVER"
 
     override val controlHint = "ROCK · PAPER · SCISSORS"
+    override val gameOverTitle get() = overTitle
+    override val readyHintVisible = false
 
-    override fun onReset() { lives = 3; streak = 0; phase = Phase.CHOOSE }
+    override fun onReset() {
+        lives = 3; streak = 0; phase = Phase.CHOOSE; picker = 1; pts1 = 0; pts2 = 0
+    }
 
     private fun pick(p: Int) {
         if (phase != Phase.CHOOSE) return
+        if (vsFriend) {
+            if (picker == 1) { hidden = p; picker = 2; engine.sfx.click(); engine.haptics.light(); return }
+            playerPick = hidden; aiPick = p
+            result = (playerPick - aiPick + 3) % 3
+            if (result == 1) pts1++ else if (result == 2) pts2++
+            phase = Phase.REVEAL; revealT = 1.2f
+            engine.sfx.blip(); engine.haptics.light()
+            return
+        }
         playerPick = p; aiPick = Mathx.rand(3)
         result = (playerPick - aiPick + 3) % 3   // 0 tie, 1 player, 2 ai
         phase = Phase.REVEAL; revealT = 1.3f
@@ -45,7 +63,17 @@ class RockPaperScissorsGame : ArcadeGame(meta()) {
     }
 
     override fun onStep(dt: Float) {
-        if (phase == Phase.REVEAL) { revealT -= dt; if (revealT <= 0f) { if (result == 2 && lives <= 0) gameOver() else phase = Phase.CHOOSE } }
+        if (phase == Phase.REVEAL) {
+            revealT -= dt
+            if (revealT <= 0f) {
+                if (vsFriend && (pts1 >= 3 || pts2 >= 3)) {
+                    overTitle = if (pts1 > pts2) "P1 WINS" else "P2 WINS"
+                    addScore(maxOf(pts1, pts2))
+                    gameOver()
+                } else if (!vsFriend && result == 2 && lives <= 0) gameOver()
+                else { phase = Phase.CHOOSE; picker = 1 }
+            }
+        }
     }
 
     private fun choicePos(s: ScreenInfo, i: Int): FloatArray {
@@ -76,13 +104,14 @@ class RockPaperScissorsGame : ArcadeGame(meta()) {
         Draw.vignette(c, s, Palette.bgSoft, Palette.bg)
         if (state == GState.READY) return
         if (phase == Phase.REVEAL) {
-            Draw.textCentered(c, Loc.t("AI"), s.cx, s.h * 0.16f, s.px(0.035f), Palette.red, Fonts.mono)
-            drawShape(c, s, s.cx, s.h * 0.3f, s.px(0.1f), aiPick, Palette.red)
+            Draw.textCentered(c, Loc.t(if (vsFriend) "P2" else "AI"), s.cx, s.h * 0.16f, s.px(0.035f), if (vsFriend) Palette.cyan else Palette.red, Fonts.mono)
+            drawShape(c, s, s.cx, s.h * 0.3f, s.px(0.1f), aiPick, if (vsFriend) Palette.cyan else Palette.red)
             drawShape(c, s, s.cx, s.h * 0.62f, s.px(0.11f), playerPick, accent)
-            val msg = if (result == 1) "YOU WIN" else if (result == 2) "AI WINS" else "DRAW"
-            Draw.textCentered(c, Loc.t(msg), s.cx, s.h * 0.85f, s.px(0.06f), if (result == 1) accent else if (result == 2) Palette.red else Palette.textDim, Fonts.display)
+            val msg = if (vsFriend && result == 1) "P1 WINS" else if (vsFriend && result == 2) "P2 WINS" else if (result == 1) "YOU WIN" else if (result == 2) "AI WINS" else "DRAW"
+            Draw.textCentered(c, Loc.t(msg), s.cx, s.h * 0.85f, s.px(0.05f), if (result == 1) accent else if (result == 0) Palette.textDim else Palette.cyan, Fonts.display)
         } else {
-            Draw.textCentered(c, Loc.t("CHOOSE"), s.cx, s.h * 0.32f, s.px(0.05f), Palette.textDim, Fonts.mono, letterSpacing = 0.14f)
+            val prompt = if (vsFriend) (if (picker == 1) "P1" else "P2") else "CHOOSE"
+            Draw.textCentered(c, Loc.t(prompt), s.cx, s.h * 0.32f, s.px(0.05f), if (vsFriend && picker == 2) Palette.cyan else Palette.textDim, Fonts.mono, letterSpacing = 0.14f)
             for (i in 0 until 3) {
                 val p = choicePos(s, i)
                 Draw.fillCircle(c, p[0], p[1], p[2] * 1.25f, Palette.panelHi)
@@ -95,6 +124,11 @@ class RockPaperScissorsGame : ArcadeGame(meta()) {
 
     override fun onDrawHud(c: Canvas, s: ScreenInfo) {
         if (state != GState.PLAYING) return
+        if (vsFriend) {
+            Draw.textCentered(c, "$pts1", s.cx - s.px(0.12f), s.h * 0.12f, s.px(0.05f), accent, Fonts.display)
+            Draw.textCentered(c, "$pts2", s.cx + s.px(0.12f), s.h * 0.12f, s.px(0.05f), Palette.cyan, Fonts.display)
+            return
+        }
         val gap = s.px(0.045f); val startX = s.cx - s.px(0.2f)
         for (i in 0 until 3) {
             if (i < lives) Draw.fillCircle(c, startX + i * gap, s.h * 0.12f, s.px(0.013f), Palette.red)
@@ -104,6 +138,14 @@ class RockPaperScissorsGame : ArcadeGame(meta()) {
 
     override fun drawScoreHud(c: Canvas, s: ScreenInfo) {
         Draw.textCentered(c, "$score", s.cx + s.px(0.2f), s.h * 0.12f, s.px(0.045f), accent, Fonts.display)
+    }
+
+    override fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onDrawOverExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onReadyTap(x: Float, y: Float): Boolean {
+        val hit = VersusUi.hit(sc, x, y) ?: return false
+        if (vsFriend != hit) { vsFriend = hit; engine.sfx.click(); engine.haptics.light() }
+        return true
     }
 
     companion object {
@@ -120,7 +162,9 @@ class RockPaperScissorsGame : ArcadeGame(meta()) {
                 Draw.line(c, cx - size * 0.1f, cy + size * 0.4f, cx + size * 0.15f, cy + size * 0.12f, color, size * 0.06f)
                 Draw.line(c, cx + size * 0.1f, cy + size * 0.4f, cx - size * 0.15f, cy + size * 0.12f, color, size * 0.06f)
             },
-            create = { RockPaperScissorsGame() }
+            create = { RockPaperScissorsGame(false) },
+            alsoIn = Category.PARTY,
+            openFrom = { from -> RockPaperScissorsGame(from == Category.PARTY) }
         )
     }
 }

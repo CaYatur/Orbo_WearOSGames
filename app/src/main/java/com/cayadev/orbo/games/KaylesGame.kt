@@ -18,7 +18,7 @@ import com.cayadev.orbo.game.ArcadeGame
  * two standing neighbours to knock both. Take the last pin. The AI answers
  * with a perfect kayles move, so gaps you leave behind matter.
  */
-class KaylesGame : ArcadeGame(meta()) {
+class KaylesGame(private var vsFriend: Boolean = false) : ArcadeGame(meta()) {
 
     private var n = 5
     private var mask = 0
@@ -31,6 +31,9 @@ class KaylesGame : ArcadeGame(meta()) {
     private val memo = HashMap<Int, Boolean>()
 
     override val controlHint = "TAP ONE PIN OR A GAP"
+    private var overTitle = "GAME OVER"
+    override val gameOverTitle get() = overTitle
+    override val readyHintVisible = false
 
     override fun onReset() { level = 0; memo.clear(); deal() }
 
@@ -73,7 +76,10 @@ class KaylesGame : ArcadeGame(meta()) {
         mask = mask xor (1 shl i)
         if (both) mask = mask xor (1 shl (i + 1))
         engine.sfx.click(); engine.haptics.light()
-        if (mask == 0) finish(who == 1) else { turn = 3 - who; aiT = 0f }
+        if (mask == 0) {
+            if (vsFriend) { overTitle = if (who == 1) "P1 WINS" else "P2 WINS"; finish(true) }
+            else finish(who == 1)
+        } else { turn = 3 - who; aiT = 0f }
     }
 
     private fun ai() {
@@ -88,10 +94,13 @@ class KaylesGame : ArcadeGame(meta()) {
     override fun onStep(dt: Float) {
         if (ended) {
             endT -= dt
-            if (endT <= 0f) { if (playerWon) { level++; memo.clear(); deal() } else gameOver() }
+            if (endT <= 0f) {
+                if (vsFriend) gameOver()
+                else if (playerWon) { level++; memo.clear(); deal() } else gameOver()
+            }
             return
         }
-        if (turn == 2) { aiT += dt; if (aiT > 0.4f) ai() }
+        if (!vsFriend && turn == 2) { aiT += dt; if (aiT > 0.4f) ai() }
     }
 
     private fun pinX(s: ScreenInfo, i: Int): Float {
@@ -100,7 +109,8 @@ class KaylesGame : ArcadeGame(meta()) {
     }
 
     override fun onTapWorld(x: Float, y: Float) {
-        if (ended || turn != 1) return
+        if (ended || (!vsFriend && turn != 1)) return
+        val who = if (vsFriend) turn else 1
         val s = sc
         val yPin = s.h * 0.55f
         if (y < yPin - s.px(0.16f) || y > yPin + s.px(0.12f)) return
@@ -110,11 +120,11 @@ class KaylesGame : ArcadeGame(meta()) {
             val d = kotlin.math.abs(x - pinX(s, i))
             if (up(i) && d < bestD) { best = i; bestD = d }
         }
-        if (best >= 0) { knock(best, false, 1); return }
+        if (best >= 0) { knock(best, false, who); return }
         for (i in 0 until n - 1) {
             if (!up(i) || !up(i + 1)) continue
             val mid = (pinX(s, i) + pinX(s, i + 1)) / 2f
-            if (kotlin.math.abs(x - mid) < s.px(0.045f)) { knock(i, true, 1); return }
+            if (kotlin.math.abs(x - mid) < s.px(0.045f)) { knock(i, true, who); return }
         }
     }
 
@@ -131,8 +141,10 @@ class KaylesGame : ArcadeGame(meta()) {
             Draw.fillCircle(c, x, yPin - s.px(0.1f), s.px(0.02f), accent)
         }
         val label = when {
+            ended && vsFriend -> Loc.t(overTitle)
             ended && playerWon -> Loc.t("YOU WIN")
             ended -> Loc.t("AI WINS")
+            vsFriend -> Loc.t(if (turn == 1) "P1" else "P2")
             turn == 2 -> Loc.t("AI…")
             else -> Loc.t("YOUR TURN")
         }
@@ -141,6 +153,14 @@ class KaylesGame : ArcadeGame(meta()) {
 
     override fun drawScoreHud(c: Canvas, s: ScreenInfo) {
         Draw.textCentered(c, "$score", s.cx, s.h * 0.14f, s.px(0.07f), Palette.text, Fonts.display)
+    }
+
+    override fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onDrawOverExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onReadyTap(x: Float, y: Float): Boolean {
+        val hit = VersusUi.hit(sc, x, y) ?: return false
+        if (vsFriend != hit) { vsFriend = hit; engine.sfx.click(); engine.haptics.light() }
+        return true
     }
 
     companion object {
@@ -156,7 +176,9 @@ class KaylesGame : ArcadeGame(meta()) {
                 Draw.roundRectCentered(c, cx, cy, size * 0.08f, size * 0.36f, size * 0.03f, color)
                 Draw.roundRectCentered(c, cx + size * 0.18f, cy, size * 0.08f, size * 0.36f, size * 0.03f, color)
             },
-            create = { KaylesGame() }
+            create = { KaylesGame(false) },
+            alsoIn = Category.PARTY,
+            openFrom = { from -> KaylesGame(from == Category.PARTY) }
         )
     }
 }

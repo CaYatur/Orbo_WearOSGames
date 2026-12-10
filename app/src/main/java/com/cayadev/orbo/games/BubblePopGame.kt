@@ -110,7 +110,7 @@ class BubblePopGame : ArcadeGame(meta()) {
                 Draw.strokeCircle(c, bx, b.y, b.r, Palette.alpha(b.col, 0.95f), b.r * 0.10f)
                 // highlight
                 Draw.fillCircle(c, bx - b.r * 0.32f, b.y - b.r * 0.32f, b.r * 0.18f, Palette.alpha(Palette.text, 0.5f))
-                if (b.kind == Kind.GOLD) Draw.textCentered(c, "★", bx, b.y, b.r * 0.9f, Palette.gold, Fonts.display)
+                if (b.kind == Kind.GOLD) Draw.star(c, bx, b.y, b.r * 0.45f, Palette.gold)
                 if (b.kind == Kind.BOMB) {
                     val rr = b.r * 0.34f
                     Draw.line(c, bx - rr, b.y - rr, bx + rr, b.y + rr, b.col, b.r * 0.14f)

@@ -2,6 +2,7 @@ package com.cayadev.orbo.engine
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.util.Log
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.view.Choreographer
@@ -21,6 +22,8 @@ class OrboView(context: Context, val engine: Engine) : View(context), Choreograp
 
     private var lastNanos = 0L
     private var running = false
+    private var updateFaults = 0
+    private var renderFaults = 0
 
     private val density = resources.displayMetrics.density
     private val tapSlop = 10f * density
@@ -67,7 +70,17 @@ class OrboView(context: Context, val engine: Engine) : View(context), Choreograp
         lastNanos = frameTimeNanos
         if (dt > 0.05f) dt = 0.05f          // clamp huge frame gaps (avoids physics blowups)
         if (dt < 0f) dt = 0f
-        try { engine.update(dt) } catch (_: Throwable) {}
+        try {
+            engine.update(dt)
+            updateFaults = 0
+        } catch (t: Throwable) {
+            // A thrown update used to be swallowed forever, so the same bad frame froze the watch.
+            Log.e("Orbo", "update failed", t)
+            if (++updateFaults >= 3) {
+                updateFaults = 0
+                engine.popToRoot()
+            }
+        }
         invalidate()
         Choreographer.getInstance().postFrameCallback(this)
     }
@@ -80,7 +93,16 @@ class OrboView(context: Context, val engine: Engine) : View(context), Choreograp
     }
 
     override fun onDraw(canvas: Canvas) {
-        try { engine.render(canvas) } catch (_: Throwable) {}
+        try {
+            engine.render(canvas)
+            renderFaults = 0
+        } catch (t: Throwable) {
+            Log.e("Orbo", "render failed", t)
+            if (++renderFaults >= 3) {
+                renderFaults = 0
+                engine.popToRoot()
+            }
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")

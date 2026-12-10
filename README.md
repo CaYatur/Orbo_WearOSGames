@@ -1,6 +1,6 @@
 # Orbo — Wrist Arcade
 
-> **120 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
+> **124 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
 
 **Developer:** [CaYaDev](https://cayadev.com) · **Package:** `com.cayadev.orbo`  
 **Platform:** Wear OS 3+ (API 30) · **Language:** Kotlin · **No external dependencies**
@@ -55,9 +55,13 @@ Air Hockey, Cave Flyer, Lane Runner, Meteor Shield, **Slash Guard**, Tell Strike
 Lights Out, **Reversi**, Connect Four, Dots & Boxes, Gomoku, Nim,
 **Chomp** ⭐, Kayles
 
-### Party (6)
-Local 2, 3 or 4 players on one watch. Pick the seat count on the start card.
-**Hot Potato** ⭐, **Wedge War**, Stop Duel, Mash Off, High Card, Echo Duel
+### Party (20)
+Local play on one watch. Seat games take 2–4 players. The AI titles below also
+open here with a 2P chip.
+**Hot Potato** ⭐, **Wedge War**, Stop Duel, Mash Off, High Card, Echo Duel,
+Tug, Take Two, Comet, Tower.
+Shared from other categories: Connect Four, Tic-Tac-Toe, Reversi, Gomoku,
+Dots & Boxes, Nim, Kayles, Chomp, Pig, Rock Paper Scissors.
 
 ### Sport (6)
 **Putt** ⭐, Skim, Volley, Plunge, Pins, **Archer**
@@ -117,7 +121,7 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 ```
 app/src/main/java/com/cayadev/orbo/
 ├── engine/          # Core: Screen, ScreenInfo, Sfx, Haptics, Particles, Backdrop, …
-├── games/           # 120 individual game implementations
+├── games/           # 124 individual game implementations
 ├── tools/           # 13 utility tools
 └── data/            # Catalog, GameRegistry, GameMeta
 ```
@@ -131,4 +135,4 @@ See [LICENSE](LICENSE) for full text.
 
 ---
 
-<p align="center">Made with ❤️ by <a href="https://cayadev.com">CaYaDev</a></p>
+<p align="center">Made by <a href="https://cayadev.com">CaYaDev</a></p>

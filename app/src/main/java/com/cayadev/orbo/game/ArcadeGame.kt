@@ -20,6 +20,10 @@ import kotlin.math.max
  * pause menu, game-over card — plus screen shake, flash, particles and a clean input contract,
  * so each game only implements [onReset]/[onStep]/[onDraw] and its controls. This is what keeps
  * 25+ games consistent and high quality with minimal per-game code.
+ *
+ * The watch face is small and a finger hides whatever it covers. Keep the ball, target,
+ * pins or marker in the centre. Put holds and drags on the rim or the bottom crescent.
+ * A short tap may land anywhere.
  */
 abstract class ArcadeGame(val meta: GameMeta) : Scene() {
 
@@ -219,7 +223,14 @@ abstract class ArcadeGame(val meta: GameMeta) : Scene() {
         if (showBestOnOver) {
             if (newBest) {
                 val gl = 0.5f + 0.5f * Ease.pulse(overlayT * 2f)
-                Draw.textCentered(c, Loc.t("★ NEW BEST ★"), s.cx, s.h * 0.565f, s.px(0.046f), Palette.gold, Fonts.bodyBold, t, 0.08f * gl + 0.06f)
+                val label = Loc.t("NEW BEST")
+                val size = s.px(0.046f)
+                val space = 0.08f * gl + 0.06f
+                val yBest = s.h * 0.565f
+                Draw.textCentered(c, label, s.cx, yBest, size, Palette.gold, Fonts.bodyBold, t, space)
+                val half = Draw.measure(label, size, Fonts.bodyBold, space) / 2f + s.px(0.03f)
+                Draw.star(c, s.cx - half, yBest, s.px(0.016f), Palette.gold)
+                Draw.star(c, s.cx + half, yBest, s.px(0.016f), Palette.gold)
             } else {
                 Draw.textCentered(c, "${Loc.t("BEST")}  $best", s.cx, s.h * 0.565f, s.px(0.044f), Palette.textDim, Fonts.mono, t, 0.1f)
             }

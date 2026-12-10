@@ -30,7 +30,7 @@ class PinsGame : ArcadeGame(meta()) {
     private var rolls = 0
     private var scored = 0
 
-    override val controlHint = "DRAG A LINE, RELEASE TO ROLL"
+    override val controlHint = "AIM FROM THE BOTTOM"
 
     override fun onReset() {
         lives = 3
@@ -65,14 +65,14 @@ class PinsGame : ArcadeGame(meta()) {
     }
 
     override fun onPress(x: Float, y: Float) {
-        if (rolling) return
+        if (rolling || y < sc.h * 0.62f) return
         dragging = true
         aim = x.coerceIn(sc.cx - laneHalf(), sc.cx + laneHalf())
         bx = aim
     }
 
     override fun onDrag(x: Float, y: Float) {
-        if (!dragging || rolling) return
+        if (!dragging || rolling || y < sc.h * 0.62f) return
         aim = x.coerceIn(sc.cx - laneHalf(), sc.cx + laneHalf())
         bx = aim
     }
@@ -134,6 +134,7 @@ class PinsGame : ArcadeGame(meta()) {
         val top = laneTop(); val bot = laneBot(); val half = laneHalf()
         Draw.roundRect(c, s.cx - half, top, half * 2f, bot - top, s.px(0.03f), Palette.alpha(Palette.amber, 0.14f))
         Draw.roundRectStroke(c, s.cx - half, top, half * 2f, bot - top, s.px(0.03f), Palette.alpha(Palette.amber, 0.55f), s.px(0.006f))
+        Draw.line(c, s.cx - half, s.h * 0.64f, s.cx + half, s.h * 0.64f, Palette.alpha(accent, 0.4f), s.px(0.005f))
         val arrow = bias * 1.4f
         Draw.line(c, s.cx, top + s.px(0.03f), s.cx + arrow, top + s.px(0.03f), Palette.gold, s.px(0.008f))
         for (i in down.indices) {
