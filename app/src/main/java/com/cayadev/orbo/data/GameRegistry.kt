@@ -112,6 +112,15 @@ import com.cayadev.orbo.games.party.HotPotatoGame
 import com.cayadev.orbo.games.party.MashOffGame
 import com.cayadev.orbo.games.party.StopDuelGame
 import com.cayadev.orbo.games.party.WedgeWarGame
+import com.cayadev.orbo.games.sport.ArcherGame
+import com.cayadev.orbo.games.sport.PinsGame
+import com.cayadev.orbo.games.sport.PlungeGame
+import com.cayadev.orbo.games.sport.PuttGame
+import com.cayadev.orbo.games.sport.SkimGame
+import com.cayadev.orbo.games.sport.VolleyGame
+import com.cayadev.orbo.games.focus.BalanceGame
+import com.cayadev.orbo.games.focus.SteadyGame
+import com.cayadev.orbo.games.focus.StillGame
 import com.cayadev.orbo.tools.BeatPadTool
 import com.cayadev.orbo.tools.SketchTool
 import com.cayadev.orbo.tools.TimerLabTool
@@ -251,6 +260,17 @@ object GameRegistry {
         Catalog.register(MashOffGame.meta())
         Catalog.register(HighCardGame.meta())
         Catalog.register(EchoDuelGame.meta())
+        // --- Sport ---
+        Catalog.register(PuttGame.meta())          // BIG · featured
+        Catalog.register(SkimGame.meta())
+        Catalog.register(VolleyGame.meta())
+        Catalog.register(PlungeGame.meta())
+        Catalog.register(PinsGame.meta())
+        Catalog.register(ArcherGame.meta())        // BIG
+        // --- Focus ---
+        Catalog.register(BalanceGame.meta())       // BIG · featured
+        Catalog.register(StillGame.meta())
+        Catalog.register(SteadyGame.meta())
         // --- Tools ---
         Catalog.register(SketchTool.meta())
         Catalog.register(TimerLabTool.meta())

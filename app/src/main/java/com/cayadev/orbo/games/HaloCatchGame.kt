@@ -51,12 +51,11 @@ class HaloCatchGame : ArcadeGame(meta()) {
         spin = Mathx.lerp(2.2f, 3.4f, diff)
         ang = (ang + dir * spin * dt) % Mathx.TAU
         spawn -= dt
-        if (spawn <= 0f) {
+        if (spawn <= 0f && orbs.size < 5) {
             val bomb = Mathx.chance(0.18f + diff * 0.12f)
             val vr = sc.px(Mathx.lerp(0.20f, 0.38f, diff))
             orbs.add(Orb(Mathx.rand(0f, Mathx.TAU), sc.px(0.02f), bomb, vr))
             spawn = Mathx.lerp(0.85f, 0.38f, diff)
-            if (orbs.size > 5) orbs.removeAt(0)
         }
         val ring = orbitR()
         val slop = sc.px(0.03f)

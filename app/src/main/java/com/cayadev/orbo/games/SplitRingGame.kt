@@ -65,6 +65,7 @@ class SplitRingGame : ArcadeGame(meta()) {
             armed = true; separated = false; window = windowMax
         }
         if (!near && abs(delta()) > thresh * 2.1f) separated = true
+        if (armed && !near) { armed = false; miss(); return }
         if (armed) {
             window -= dt
             if (window <= 0f) { armed = false; miss() }
@@ -78,7 +79,7 @@ class SplitRingGame : ArcadeGame(meta()) {
     }
 
     override fun onTapWorld(x: Float, y: Float) {
-        if (!armed) { miss(); return }
+        if (!armed || abs(delta()) >= thresh) { miss(); return }
         combo++
         val close = (window / windowMax).coerceIn(0f, 1f)
         addScore(14 + (close * 30f).toInt() + combo)

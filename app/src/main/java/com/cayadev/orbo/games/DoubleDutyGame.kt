@@ -24,6 +24,7 @@ class DoubleDutyGame : ArcadeGame(meta()) {
     private var timeLeft = 1.15f
     private var lives = 3
     private var combo = 0
+    private var lock = 0f
 
     override val controlHint = "TAP ONCE OR TWICE"
 
@@ -38,6 +39,7 @@ class DoubleDutyGame : ArcadeGame(meta()) {
     }
 
     override fun onStep(dt: Float) {
+        if (lock > 0f) { lock -= dt; return }
         timeLeft -= dt
         if (timeLeft <= 0f) {
             if (taps == need) succeed() else miss()
@@ -49,16 +51,19 @@ class DoubleDutyGame : ArcadeGame(meta()) {
         addScore(8 + need * 6 + combo)
         engine.sfx.coin(); engine.haptics.light()
         particles.burst(sc.cx, sc.cy, 14, accent, sc.px(0.5f), sc.px(0.018f), 0.4f)
+        lock = 0.18f
         deal()
     }
 
     private fun miss() {
         lives--; combo = 0
         engine.sfx.fail(); engine.haptics.error(); flash(Palette.red, 0.28f)
+        lock = 0.18f
         if (lives <= 0) gameOver() else deal()
     }
 
     override fun onTapWorld(x: Float, y: Float) {
+        if (lock > 0f) return
         taps++
         engine.sfx.click(); engine.haptics.tick()
         if (taps == need) succeed()

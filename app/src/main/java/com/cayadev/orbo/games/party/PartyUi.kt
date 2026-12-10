@@ -19,6 +19,9 @@ object PartyUi {
     fun winLine(i: Int) = "${name(i)} WINS"
     fun color(i: Int) = colors[i.coerceIn(0, colors.lastIndex)]
 
+    /** Low enough to clear the play / retry pill, high enough to stay on a round face. */
+    const val PICKER_Y = 0.825f
+
     fun drawPicker(c: Canvas, s: ScreenInfo, seats: Int, accent: Int) {
         for (n in 2..4) {
             val p = pickerCenter(s, n)
@@ -33,15 +36,15 @@ object PartyUi {
     fun hitPicker(s: ScreenInfo, x: Float, y: Float): Int? {
         for (n in 2..4) {
             val p = pickerCenter(s, n)
-            if (Mathx.dist(x, y, p[0], p[1]) <= p[2] * 1.35f) return n
+            if (Mathx.dist(x, y, p[0], p[1]) <= p[2] * 1.45f) return n
         }
         return null
     }
 
     private fun pickerCenter(s: ScreenInfo, n: Int): FloatArray {
-        val gap = s.px(0.13f)
-        val r = s.px(0.042f)
-        return floatArrayOf(s.cx + (n - 3) * gap, s.h * 0.885f, r)
+        val gap = s.px(0.115f)
+        val r = s.px(0.030f)
+        return floatArrayOf(s.cx + (n - 3) * gap, s.h * PICKER_Y, r)
     }
 
     /**
@@ -70,7 +73,7 @@ object PartyUi {
             val mid = Math.toRadians((-90.0 + i * slice + slice / 2.0)).toFloat()
             val lx = s.cx + Mathx.cosf(mid) * rad
             val ly = s.cy + Mathx.sinf(mid) * rad
-            Draw.textCentered(c, name(i), lx, ly, s.px(0.038f), if (dim(i)) Palette.textFaint else Palette.bg, Fonts.bodyBold)
+            Draw.textCentered(c, name(i), lx, ly, s.px(0.036f), if (dim(i)) Palette.textFaint else Palette.text, Fonts.bodyBold)
         }
     }
 
@@ -91,11 +94,12 @@ abstract class PartyGame(meta: com.cayadev.orbo.data.GameMeta) : ArcadeGame(meta
     private var winText = "GAME OVER"
 
     override val readyHintVisible = false
+    override val showBestOnReady = false
     override val showScoreHud = false
     override val gameOverTitle get() = winText
 
     override fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) {
-        Draw.textCenteredFit(c, Loc.t(controlHint), s.cx, s.h * 0.80f, s.px(0.03f), s.px(0.8f), Palette.textDim, Fonts.mono)
+        Draw.textCenteredFit(c, Loc.t(controlHint), s.cx, s.h * 0.60f, s.px(0.032f), s.px(0.78f), Palette.textDim, Fonts.mono)
         PartyUi.drawPicker(c, s, seats, accent)
     }
 

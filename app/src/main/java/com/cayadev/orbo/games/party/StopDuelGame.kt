@@ -90,7 +90,7 @@ class StopDuelGame : PartyGame(meta()) {
         Draw.roundRect(c, left + mark * w - zone / 2f, y - s.px(0.028f), zone, s.px(0.056f), s.px(0.01f), Palette.alpha(Palette.mint, 0.85f))
         val mx = left + pos * w
         Draw.fillCircle(c, mx, y, s.px(0.028f), col)
-        PartyUi.drawPoints(c, s, seats, points, s.h * 0.70f)
+        PartyUi.drawPoints(c, s, seats, points, s.cy + s.px(0.18f))
     }
 
     companion object {

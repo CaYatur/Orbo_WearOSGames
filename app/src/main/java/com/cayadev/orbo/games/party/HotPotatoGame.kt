@@ -80,11 +80,11 @@ class HotPotatoGame : PartyGame(meta()) {
         Draw.strokeCircle(c, s.cx, s.cy, r, if (hot) Palette.red else col, s.px(0.014f))
         Draw.textCentered(c, PartyUi.name(turn), s.cx, s.cy - s.px(0.02f), s.px(0.07f), Palette.text, Fonts.display)
         Draw.textCentered(c, Loc.t("PASS"), s.cx, s.cy + s.px(0.06f), s.px(0.035f), Palette.textDim, Fonts.mono)
-        val gap = s.px(0.18f)
+        val gap = s.px(0.14f)
         val x0 = s.cx - gap * (seats - 1) / 2f
         for (i in 0 until seats) {
             val x = x0 + i * gap
-            val y = s.h * 0.74f
+            val y = s.cy + s.px(0.28f)
             Draw.textCentered(c, PartyUi.name(i), x, y, s.px(0.03f), PartyUi.color(i), Fonts.bodyBold)
             for (h in 0 until 2) {
                 val hx = x + (h - 0.5f) * s.px(0.035f)

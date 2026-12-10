@@ -26,6 +26,7 @@ class MashOffGame : PartyGame(meta()) {
     private var left = 0.8f
     private var countNum = 3
     private var leader = -1
+    private var tickT = 0f
 
     override val controlHint = "MASH YOUR SLICE"
 
@@ -43,6 +44,7 @@ class MashOffGame : PartyGame(meta()) {
     }
 
     override fun onStep(dt: Float) {
+        if (tickT > 0f) tickT -= dt
         left -= dt
         if (left > 0f) return
         when (phase) {
@@ -78,7 +80,10 @@ class MashOffGame : PartyGame(meta()) {
         val w = PartyUi.wedge(sc, x, y, seats)
         if (w < 0) return
         taps[w]++
-        engine.haptics.tick()
+        if (tickT <= 0f) {
+            tickT = 0.09f
+            engine.haptics.tick()
+        }
     }
 
     override fun onDraw(c: Canvas, s: ScreenInfo) {
@@ -92,15 +97,15 @@ class MashOffGame : PartyGame(meta()) {
             Phase.RESULT -> if (leader < 0) Loc.t("DRAW") else PartyUi.name(leader)
         }
         val col = if (leader >= 0 && phase == Phase.RESULT) PartyUi.color(leader) else Palette.text
-        Draw.textCentered(c, label, s.cx, s.cy, s.px(0.1f), col, Fonts.display)
+        Draw.textCentered(c, label, s.cx, s.cy - s.px(0.02f), s.px(0.09f), col, Fonts.display)
         if (phase != Phase.COUNT) {
             val gap = s.px(0.1f)
             val x0 = s.cx - gap * (seats - 1) / 2f
             for (i in 0 until seats) {
-                Draw.textCentered(c, "${taps[i]}", x0 + i * gap, s.cy + s.px(0.1f), s.px(0.04f), PartyUi.color(i), Fonts.bodyBold)
+                Draw.textCentered(c, "${taps[i]}", x0 + i * gap, s.cy + s.px(0.08f), s.px(0.038f), PartyUi.color(i), Fonts.bodyBold)
             }
         }
-        PartyUi.drawPoints(c, s, seats, points, s.h * 0.16f)
+        PartyUi.drawPoints(c, s, seats, points, s.cy + s.px(0.16f))
     }
 
     companion object {

@@ -50,6 +50,8 @@ object Loc {
         "Brain" to "Zekâ",
         "Classic" to "Klasik",
         "Party" to "Birlikte",
+        "Sport" to "Spor",
+        "Focus" to "Odak",
         "Tools" to "Araçlar",
 
         // --- game chrome ---
@@ -462,6 +464,27 @@ object Loc {
         "P1 WINS" to "P1 KAZANDI",
         "P2 WINS" to "P2 KAZANDI",
         "P3 WINS" to "P3 KAZANDI",
-        "P4 WINS" to "P4 KAZANDI"
+        "P4 WINS" to "P4 KAZANDI",
+
+        // --- sport + focus ---
+        "PULL THE BALL, THEN RELEASE" to "TOPU ÇEK, SONRA BIRAK",
+        "TAP AS IT MEETS THE WATER" to "SUYA DEĞERKEN DOKUN",
+        "DRAG TO KEEP THE BALL UP" to "TOPU YUKARIDA TUTMAK İÇİN SÜRÜKLE",
+        "TAP TO LEAVE THE ROPE" to "İPİ BIRAKMAK İÇİN DOKUN",
+        "DRAG A LINE, RELEASE TO ROLL" to "ÇİZGİYİ SÜRÜKLE, BIRAKARAK YUVARLA",
+        "HOLD TO DRAW, RELEASE TO LOOSE" to "GERMEK İÇİN BASILI TUT, BIRAK",
+        "DRAG TO TILT THE DISH" to "ÇANAĞI EĞMEK İÇİN SÜRÜKLE",
+        "DRAG THE DOT INTO THE RING" to "NOKTAYI HALKANIN İÇİNE SÜRÜKLE",
+        "TAP TO NUDGE INTO THE BAND" to "BANDA İTMEK İÇİN DOKUN",
+        "Sink it on the disc" to "Diskte deliğe sok",
+        "Skip on the surface" to "Yüzeyde sektir",
+        "Keep it up, aim the pocket" to "Yukarıda tut, cebe yönelt",
+        "Drop into the pool" to "Havuza bırak",
+        "Read the drift, hit the rack" to "Sapmayı oku, karelere vur",
+        "Draw, then beat the wind" to "Ger, sonra rüzgârı yen",
+        "Tilt the dish, keep the ball" to "Çanağı eğ, topu içeride tut",
+        "Hold the dot in the ring" to "Noktayı halkada tut",
+        "Nudge the moon into the band" to "Ayı banda doğru dürt",
+        "PULL" to "ÇEK"
     )
 }

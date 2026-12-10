@@ -29,6 +29,7 @@ class EchoDuelGame : PartyGame(meta()) {
     private var cursor = 0
     private var stepT = 0f
     private var lit = -1
+    private var gap = false
     private var inputLeft = 0f
     private var rounds = 0
 
@@ -49,8 +50,9 @@ class EchoDuelGame : PartyGame(meta()) {
     private fun beginShow() {
         phase = Phase.SHOW
         cursor = 0
+        gap = false
         lit = seq[0]
-        stepT = 0.42f
+        stepT = 0.36f
         engine.sfx.blip()
     }
 
@@ -58,7 +60,8 @@ class EchoDuelGame : PartyGame(meta()) {
         phase = Phase.INPUT
         cursor = 0
         lit = -1
-        inputLeft = 1.6f + seq.size * 0.15f
+        gap = false
+        inputLeft = 2.2f
     }
 
     private fun nextPlayer() {
@@ -80,9 +83,14 @@ class EchoDuelGame : PartyGame(meta()) {
         if (phase == Phase.SHOW) {
             stepT -= dt
             if (stepT > 0f) return
+            if (!gap) {
+                gap = true; lit = -1; stepT = 0.16f
+                return
+            }
+            gap = false
             cursor++
             if (cursor >= seq.size) beginInput()
-            else { lit = seq[cursor]; stepT = 0.42f; engine.sfx.blip() }
+            else { lit = seq[cursor]; stepT = 0.36f; engine.sfx.blip() }
         } else {
             inputLeft -= dt
             if (inputLeft <= 0f) miss()
@@ -90,10 +98,10 @@ class EchoDuelGame : PartyGame(meta()) {
     }
 
     private fun padCenter(s: ScreenInfo, i: Int): FloatArray {
-        val u = s.px(0.15f)
+        val u = s.px(0.125f)
         val col = i % 2
         val row = i / 2
-        return floatArrayOf(s.cx + (col - 0.5f) * u * 2.2f, s.h * 0.58f + (row - 0.5f) * u * 2.05f)
+        return floatArrayOf(s.cx + (col - 0.5f) * u * 2.15f, s.cy + s.px(0.04f) + (row - 0.5f) * u * 2.15f)
     }
 
     override fun onTapWorld(x: Float, y: Float) {
@@ -111,7 +119,7 @@ class EchoDuelGame : PartyGame(meta()) {
                         seq.add(Mathx.rand(4))
                         nextPlayer()
                         beginShow()
-                    } else inputLeft = 1.5f
+                    } else inputLeft = 2.2f
                 } else miss()
                 return
             }
@@ -123,24 +131,24 @@ class EchoDuelGame : PartyGame(meta()) {
         Draw.vignette(c, s, Palette.bgSoft, Palette.bg)
         if (state == GState.READY) return
         val col = PartyUi.color(turn)
-        Draw.textCentered(c, PartyUi.name(turn), s.cx, s.h * 0.28f, s.px(0.06f), col, Fonts.display)
+        Draw.textCentered(c, PartyUi.name(turn), s.cx, s.h * 0.175f, s.px(0.048f), col, Fonts.display)
         val word = if (phase == Phase.SHOW) Loc.t("WATCH") else Loc.t("TAP!")
-        Draw.textCentered(c, word, s.cx, s.h * 0.35f, s.px(0.032f), Palette.textDim, Fonts.mono)
+        Draw.textCentered(c, word, s.cx, s.h * 0.30f, s.px(0.028f), Palette.textDim, Fonts.mono)
         for (i in 0 until 4) {
             val p = padCenter(s, i)
             val on = lit == i
-            if (on) Draw.glow(c, p[0], p[1], s.px(0.1f), pads[i], 0.6f)
-            Draw.fillCircle(c, p[0], p[1], s.px(0.065f), if (on) pads[i] else Palette.alpha(pads[i], 0.35f))
+            if (on) Draw.glow(c, p[0], p[1], s.px(0.09f), pads[i], 0.6f)
+            Draw.fillCircle(c, p[0], p[1], s.px(0.052f), if (on) pads[i] else Palette.alpha(pads[i], 0.35f))
         }
-        val gap = s.px(0.16f)
-        val x0 = s.cx - gap * (seats - 1) / 2f
+        val gapX = s.px(0.12f)
+        val x0 = s.cx - gapX * (seats - 1) / 2f
+        val y = s.h * 0.215f
         for (i in 0 until seats) {
-            val x = x0 + i * gap
-            val y = s.h * 0.80f
+            val x = x0 + i * gapX
             for (h in 0 until 2) {
-                val hx = x + (h - 0.5f) * s.px(0.03f)
-                if (h < lives[i]) Draw.fillCircle(c, hx, y, s.px(0.01f), PartyUi.color(i))
-                else Draw.strokeCircle(c, hx, y, s.px(0.01f), Palette.textFaint, s.dp(1.2f))
+                val hx = x + (h - 0.5f) * s.px(0.022f)
+                if (h < lives[i]) Draw.fillCircle(c, hx, y + s.px(0.04f), s.px(0.008f), PartyUi.color(i))
+                else Draw.strokeCircle(c, hx, y + s.px(0.04f), s.px(0.008f), Palette.textFaint, s.dp(1.2f))
             }
         }
     }

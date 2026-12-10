@@ -80,15 +80,15 @@ class WedgeWarGame : PartyGame(meta()) {
     }
 
     private fun drawLifeRow(c: Canvas, s: ScreenInfo) {
-        val gap = s.px(0.11f)
+        val gap = s.px(0.09f)
         val x0 = s.cx - gap * (seats - 1) / 2f
-        val y = s.cy + s.px(0.11f)
+        val y = s.cy + s.px(0.20f)
         for (i in 0 until seats) {
             val x = x0 + i * gap
             for (h in 0 until 3) {
-                val hx = x + (h - 1) * s.px(0.022f)
-                if (h < lives[i]) Draw.fillCircle(c, hx, y, s.px(0.008f), PartyUi.color(i))
-                else Draw.strokeCircle(c, hx, y, s.px(0.008f), Palette.textFaint, s.dp(1f))
+                val hx = x + (h - 1) * s.px(0.018f)
+                if (h < lives[i]) Draw.fillCircle(c, hx, y, s.px(0.007f), PartyUi.color(i))
+                else Draw.strokeCircle(c, hx, y, s.px(0.007f), Palette.textFaint, s.dp(1f))
             }
         }
     }
