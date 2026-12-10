@@ -140,7 +140,8 @@ class PlinkoGame : ArcadeGame(meta()) {
 
     override fun onDrawHud(c: Canvas, s: ScreenInfo) {
         if (state != GState.PLAYING) return
-        Draw.textCentered(c, "● $ballsLeft", s.cx, s.h * 0.95f, s.px(0.05f), Palette.gold, Fonts.bodyBold)
+        Draw.fillCircle(c, s.cx - s.px(0.05f), s.h * 0.95f, s.px(0.012f), Palette.gold)
+        Draw.textCentered(c, "$ballsLeft", s.cx + s.px(0.02f), s.h * 0.95f, s.px(0.05f), Palette.gold, Fonts.bodyBold)
     }
 
     override fun drawScoreHud(c: Canvas, s: ScreenInfo) {

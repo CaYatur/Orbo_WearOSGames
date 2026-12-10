@@ -18,7 +18,7 @@ import com.cayadev.orbo.game.ArcadeGame
  * Take the very last stick to win. The AI plays the perfect XOR strategy, so you must too — boards
  * are dealt from winning positions, so a clean game is always beatable.
  */
-class NimGame : ArcadeGame(meta()) {
+class NimGame(private var vsFriend: Boolean = false) : ArcadeGame(meta()) {
 
     private val heaps = IntArray(3)
     private var turn = 1
@@ -28,6 +28,9 @@ class NimGame : ArcadeGame(meta()) {
     private var resultWin = 0
 
     override val controlHint = "TAKE THE LAST STICK TO WIN"
+    private var overTitle = "GAME OVER"
+    override val gameOverTitle get() = overTitle
+    override val readyHintVisible = false
 
     override fun onReset() { deal(); turn = 1; ended = false; endTimer = 0f; aiTimer = 0f; resultWin = 0 }
 
@@ -48,7 +51,7 @@ class NimGame : ArcadeGame(meta()) {
 
     private fun endGame() {
         ended = true
-        if (resultWin == 1) { addScore(80); engine.sfx.success(); engine.haptics.success(); flash(accent, 0.25f) }
+        if (resultWin == 1 || vsFriend) { addScore(if (vsFriend) 1 else 80); engine.sfx.success(); engine.haptics.success(); flash(accent, 0.25f) }
         else { engine.sfx.fail(); engine.haptics.error(); flash(Palette.red, 0.25f) }
         endTimer = 1.8f
     }
@@ -64,8 +67,17 @@ class NimGame : ArcadeGame(meta()) {
     }
 
     override fun onStep(dt: Float) {
-        if (ended) { endTimer -= dt; if (endTimer <= 0f) { if (resultWin == 1) onReset() else gameOver() }; return }
-        if (turn == 2) { aiTimer += dt; if (aiTimer > 0.6f) { aiTimer = 0f; aiMove() } }
+        if (ended) {
+            endTimer -= dt
+            if (endTimer <= 0f) {
+                if (vsFriend && resultWin != 0) {
+                    overTitle = if (resultWin == 1) "P1 WINS" else "P2 WINS"
+                    gameOver()
+                } else if (resultWin == 1) onReset() else gameOver()
+            }
+            return
+        }
+        if (!vsFriend && turn == 2) { aiTimer += dt; if (aiTimer > 0.6f) { aiTimer = 0f; aiMove() } }
     }
 
     private fun heapX(s: ScreenInfo, i: Int) = s.cx + (i - 1) * (if (s.isRound) s.minDim * 0.26f else s.minDim * 0.3f)
@@ -74,7 +86,7 @@ class NimGame : ArcadeGame(meta()) {
     private fun stickW(s: ScreenInfo) = s.px(0.04f)
 
     override fun onTapWorld(x: Float, y: Float) {
-        if (ended || turn != 1) return
+        if (ended || (!vsFriend && turn != 1)) return
         val s = sc
         for (i in heaps.indices) {
             val hx = heapX(s, i)
@@ -82,7 +94,7 @@ class NimGame : ArcadeGame(meta()) {
             // sticks stacked upward from baseY; stick j center at baseY - j*stickH - stickH/2
             for (j in 0 until heaps[i]) {
                 val cy = baseY(s) - j * stickH(s) - stickH(s) / 2
-                if (kotlin.math.abs(y - cy) < stickH(s) * 0.55f) { take(i, j, 1); return }
+                if (kotlin.math.abs(y - cy) < stickH(s) * 0.55f) { take(i, j, if (vsFriend) turn else 1); return }
             }
         }
     }
@@ -102,15 +114,27 @@ class NimGame : ArcadeGame(meta()) {
                 Draw.fillCircle(c, hx, cy - sh * 0.3f, sw * 0.45f, Palette.shade(accent, 0.3f))
             }
         }
-        if (ended)
-            Draw.textCentered(c, Loc.t(if (resultWin == 1) "YOU WIN" else "AI WINS"), s.cx, s.h * 0.88f, s.px(0.055f),
-                if (resultWin == 1) accent else Palette.red, Fonts.display)
-        else Draw.textCentered(c, Loc.t(if (turn == 1) "YOUR TURN" else "AI…"), s.cx, s.h * 0.88f, s.px(0.04f),
-            if (turn == 1) accent else Palette.textDim, Fonts.mono, letterSpacing = 0.08f)
+        val banner = when {
+            ended && vsFriend -> if (resultWin == 1) "P1 WINS" else "P2 WINS"
+            ended -> if (resultWin == 1) "YOU WIN" else "AI WINS"
+            vsFriend -> if (turn == 1) "P1" else "P2"
+            turn == 1 -> "YOUR TURN"
+            else -> "AI…"
+        }
+        Draw.textCentered(c, Loc.t(banner), s.cx, s.h * 0.88f, s.px(if (ended) 0.05f else 0.04f),
+            if (turn == 1 || resultWin == 1) accent else if (vsFriend) Palette.cyan else Palette.textDim, Fonts.mono, letterSpacing = 0.08f)
     }
 
     override fun drawScoreHud(c: Canvas, s: ScreenInfo) {
         Draw.textCentered(c, "$score", s.cx, s.h * 0.13f, s.px(0.06f), Palette.text, Fonts.display)
+    }
+
+    override fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onDrawOverExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onReadyTap(x: Float, y: Float): Boolean {
+        val hit = VersusUi.hit(sc, x, y) ?: return false
+        if (vsFriend != hit) { vsFriend = hit; engine.sfx.click(); engine.haptics.light() }
+        return true
     }
 
     companion object {
@@ -127,7 +151,9 @@ class NimGame : ArcadeGame(meta()) {
                     for (j in 0 until (i + 1)) Draw.roundRectCentered(c, hx, cy + size * 0.35f - j * size * 0.22f, size * 0.08f, size * 0.18f, size * 0.03f, color)
                 }
             },
-            create = { NimGame() }
+            create = { NimGame(false) },
+            alsoIn = Category.PARTY,
+            openFrom = { from -> NimGame(from == Category.PARTY) }
         )
     }
 }

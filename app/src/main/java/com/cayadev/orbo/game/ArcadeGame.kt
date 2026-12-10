@@ -20,6 +20,10 @@ import kotlin.math.max
  * pause menu, game-over card — plus screen shake, flash, particles and a clean input contract,
  * so each game only implements [onReset]/[onStep]/[onDraw] and its controls. This is what keeps
  * 25+ games consistent and high quality with minimal per-game code.
+ *
+ * The watch face is small and a finger hides whatever it covers. Keep the ball, target,
+ * pins or marker in the centre. Put holds and drags on the rim or the bottom crescent.
+ * A short tap may land anywhere.
  */
 abstract class ArcadeGame(val meta: GameMeta) : Scene() {
 
@@ -33,6 +37,11 @@ abstract class ArcadeGame(val meta: GameMeta) : Scene() {
 
     /** Short control description shown on the start card, e.g. "TAP TO JUMP". */
     protected open val controlHint: String = "TAP TO PLAY"
+    /** Party setup hides the stock hint and draws its own controls on the ready card. */
+    protected open val readyHintVisible: Boolean = true
+    /** Seat pickers sit where the best-score line would be, so party cards hide it. */
+    protected open val showBestOnReady: Boolean = true
+    protected open val showBestOnOver: Boolean = true
     protected open val scoreLabel: String = "SCORE"
     protected open val showScoreHud: Boolean = true
     /** Override to title the game-over differently (e.g. "TIME UP"). */
@@ -179,13 +188,21 @@ abstract class ArcadeGame(val meta: GameMeta) : Scene() {
         Ui.iconDisc(c, s.cx, iy, ir, accent)
         meta.icon.draw(c, s.cx, iy, ir * 1.3f, accent)
         Draw.textCenteredFit(c, meta.title, s.cx, s.h * 0.50f, s.px(0.095f), s.px(0.86f), Palette.text, Fonts.display, t)
-        if (best > 0) {
+        if (showBestOnReady && best > 0) {
             Draw.textCentered(c, "${Loc.t("BEST")}  $best", s.cx, s.h * 0.585f, s.px(0.042f), accent, Fonts.mono, t, 0.1f)
         }
         val pulse = 0.5f + 0.5f * Ease.pulse(overlayT * 1.4f)
         Ui.pill(c, s.cx, s.h * 0.71f, s.px(0.52f), s.px(0.135f), Loc.t("TAP TO PLAY"), accent, true, 0.8f + 0.2f * pulse)
-        Draw.textCenteredFit(c, Loc.t(controlHint), s.cx, s.h * 0.83f, s.px(0.034f), s.px(0.78f), Palette.textDim, Fonts.mono, t, 0.12f)
+        if (readyHintVisible) {
+            Draw.textCenteredFit(c, Loc.t(controlHint), s.cx, s.h * 0.83f, s.px(0.034f), s.px(0.78f), Palette.textDim, Fonts.mono, t, 0.12f)
+        }
+        onDrawReadyExtra(c, s)
     }
+
+    /** Extra ready-card UI. Tap is offered to [onReadyTap] before the game starts. */
+    protected open fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) {}
+    protected open fun onReadyTap(x: Float, y: Float): Boolean = false
+    protected open fun onDrawOverExtra(c: Canvas, s: ScreenInfo) {}
 
     private fun drawPaused(c: Canvas, s: ScreenInfo) {
         if (confirmExit) { scrim(c, s, 0.72f); return }   // confirm overlay draws on top
@@ -203,14 +220,24 @@ abstract class ArcadeGame(val meta: GameMeta) : Scene() {
         Draw.textCenteredFit(c, Loc.t(gameOverTitle), s.cx, s.h * 0.25f, s.px(0.07f), s.px(0.86f), Palette.textDim, Fonts.display, t, 0.06f)
         val scl = Ease.outBack(t)
         Draw.textCentered(c, "$score", s.cx, s.h * 0.43f, s.px(0.20f) * scl, accent, Fonts.display, t)
-        if (newBest) {
-            val gl = 0.5f + 0.5f * Ease.pulse(overlayT * 2f)
-            Draw.textCentered(c, Loc.t("★ NEW BEST ★"), s.cx, s.h * 0.565f, s.px(0.046f), Palette.gold, Fonts.bodyBold, t, 0.08f * gl + 0.06f)
-        } else {
-            Draw.textCentered(c, "${Loc.t("BEST")}  $best", s.cx, s.h * 0.565f, s.px(0.044f), Palette.textDim, Fonts.mono, t, 0.1f)
+        if (showBestOnOver) {
+            if (newBest) {
+                val gl = 0.5f + 0.5f * Ease.pulse(overlayT * 2f)
+                val label = Loc.t("NEW BEST")
+                val size = s.px(0.046f)
+                val space = 0.08f * gl + 0.06f
+                val yBest = s.h * 0.565f
+                Draw.textCentered(c, label, s.cx, yBest, size, Palette.gold, Fonts.bodyBold, t, space)
+                val half = Draw.measure(label, size, Fonts.bodyBold, space) / 2f + s.px(0.03f)
+                Draw.star(c, s.cx - half, yBest, s.px(0.016f), Palette.gold)
+                Draw.star(c, s.cx + half, yBest, s.px(0.016f), Palette.gold)
+            } else {
+                Draw.textCentered(c, "${Loc.t("BEST")}  $best", s.cx, s.h * 0.565f, s.px(0.044f), Palette.textDim, Fonts.mono, t, 0.1f)
+            }
         }
         val pulse = 0.6f + 0.4f * Ease.pulse(overlayT * 1.5f)
         Ui.pill(c, s.cx, s.h * 0.72f, s.px(0.5f), s.px(0.135f), Loc.t("RETRY"), accent, true, 0.8f + 0.2f * pulse)
+        onDrawOverExtra(c, s)
     }
 
     private fun drawConfirmExit(c: Canvas, s: ScreenInfo) {
@@ -238,8 +265,8 @@ abstract class ArcadeGame(val meta: GameMeta) : Scene() {
             return
         }
         when (state) {
-            GState.READY -> startGame()
-            GState.OVER -> startGame()
+            GState.READY -> if (!onReadyTap(x, y)) startGame()
+            GState.OVER -> if (!onReadyTap(x, y)) startGame()
             GState.PAUSED -> {
                 when {
                     inPill(sc, x, y, 0.45f, 0.52f) -> { engine.sfx.click(); resumeGame() }

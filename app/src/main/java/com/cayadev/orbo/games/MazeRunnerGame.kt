@@ -134,7 +134,7 @@ class MazeRunnerGame : ArcadeGame(meta()) {
         val gp = 0.6f + 0.4f * Mathx.sinf(timeAlive * 4f)
         Draw.glow(c, gx, gy, cw * 0.7f * gp, Palette.lime, 0.5f)
         Draw.fillCircle(c, gx, gy, cw * 0.26f, Palette.lime)
-        Draw.textCentered(c, "★", gx, gy, cw * 0.34f, Palette.bg, Fonts.display)
+        Draw.star(c, gx, gy, cw * 0.16f, Palette.bg)
 
         // walls
         for (row in 0 until h) for (col in 0 until w) {

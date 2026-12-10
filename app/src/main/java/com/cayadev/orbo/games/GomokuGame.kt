@@ -18,7 +18,7 @@ import com.cayadev.orbo.game.ArcadeGame
  * threat and answers. Beat it to score and keep the streak; lose and the run ends. Built to fit a
  * round watch face.
  */
-class GomokuGame : ArcadeGame(meta()) {
+class GomokuGame(private var vsFriend: Boolean = false) : ArcadeGame(meta()) {
 
     private val N = 9
     private val board = IntArray(N * N)
@@ -31,6 +31,9 @@ class GomokuGame : ArcadeGame(meta()) {
     private val dirs = arrayOf(intArrayOf(0, 1), intArrayOf(1, 0), intArrayOf(1, 1), intArrayOf(1, -1))
 
     override val controlHint = "TAP TO PLACE A STONE"
+    private var overTitle = "GAME OVER"
+    override val gameOverTitle get() = overTitle
+    override val readyHintVisible = false
 
     override fun onReset() { board.fill(0); turn = 1; winner = 0; winLine.clear(); aiTimer = 0f; endTimer = 0f; last = -1 }
 
@@ -107,7 +110,7 @@ class GomokuGame : ArcadeGame(meta()) {
     }
 
     private fun onEnd() {
-        if (winner == 1) { addScore(150); engine.sfx.success(); engine.haptics.success(); flash(accent, 0.25f) }
+        if (winner == 1 || vsFriend) { addScore(if (vsFriend) 1 else 150); engine.sfx.success(); engine.haptics.success(); flash(accent, 0.25f) }
         else { engine.sfx.fail(); engine.haptics.error(); flash(Palette.red, 0.25f) }
         endTimer = 1.8f
     }
@@ -115,10 +118,13 @@ class GomokuGame : ArcadeGame(meta()) {
     override fun onStep(dt: Float) {
         if (winner != 0 || endTimer > 0f) {
             endTimer -= dt
-            if (endTimer <= 0f) { if (winner == 2) gameOver() else onReset() }
+            if (endTimer <= 0f) {
+                if (vsFriend && winner != 0) { overTitle = if (winner == 1) "P1 WINS" else "P2 WINS"; gameOver() }
+                else if (winner == 2) gameOver() else onReset()
+            }
             return
         }
-        if (turn == 2) { aiTimer += dt; if (aiTimer > 0.4f) { aiTimer = 0f; aiMove() } }
+        if (!vsFriend && turn == 2) { aiTimer += dt; if (aiTimer > 0.4f) { aiTimer = 0f; aiMove() } }
     }
 
     private fun side(s: ScreenInfo) = if (s.isRound) s.minDim * 0.66f else s.minDim * 0.86f
@@ -127,10 +133,10 @@ class GomokuGame : ArcadeGame(meta()) {
     private fun cell(s: ScreenInfo) = side(s) / N
 
     override fun onTapWorld(x: Float, y: Float) {
-        if (turn != 1 || winner != 0 || endTimer > 0f) return
+        if ((!vsFriend && turn != 1) || winner != 0 || endTimer > 0f) return
         val s = sc; val cs = cell(s)
         val c = ((x - left(s)) / cs).toInt(); val r = ((y - top(s)) / cs).toInt()
-        if (inb(r, c) && board[r * N + c] == 0) commit(r * N + c, 1)
+        if (inb(r, c) && board[r * N + c] == 0) commit(r * N + c, if (vsFriend) turn else 1)
     }
 
     override fun onDraw(c: Canvas, s: ScreenInfo) {
@@ -146,19 +152,30 @@ class GomokuGame : ArcadeGame(meta()) {
         for (i in 0 until N * N) if (board[i] != 0) {
             val r = i / N; val col = i % N
             val cx = l + col * cs + cs / 2; val cy = t + r * cs + cs / 2
-            val color = if (board[i] == 1) accent else Palette.red
+            val color = if (board[i] == 1) accent else if (vsFriend) Palette.cyan else Palette.red
             Draw.glow(c, cx, cy, cs * 0.4f, color, 0.2f)
             Draw.fillCircle(c, cx, cy, cs * 0.38f, color)
             if (i == last) Draw.strokeCircle(c, cx, cy, cs * 0.38f, Palette.text, s.dp(1.5f))
             if (i in winLine) Draw.strokeCircle(c, cx, cy, cs * 0.4f, Palette.gold, s.dp(2.5f))
         }
-        if (winner != 0)
-            Draw.textCentered(c, Loc.t(if (winner == 1) "YOU WIN" else "AI WINS"), s.cx, s.h * 0.95f, s.px(0.05f),
-                if (winner == 1) accent else Palette.red, Fonts.display)
+        if (winner != 0) {
+            val msg = if (vsFriend) (if (winner == 1) "P1 WINS" else "P2 WINS") else if (winner == 1) "YOU WIN" else "AI WINS"
+            Draw.textCentered(c, Loc.t(msg), s.cx, s.h * 0.95f, s.px(0.045f), if (winner == 1) accent else Palette.cyan, Fonts.display)
+        } else if (vsFriend) {
+            Draw.textCentered(c, Loc.t(if (turn == 1) "P1" else "P2"), s.cx, s.h * 0.95f, s.px(0.04f), if (turn == 1) accent else Palette.cyan, Fonts.mono)
+        }
     }
 
     override fun drawScoreHud(c: Canvas, s: ScreenInfo) {
         Draw.textCentered(c, "$score", s.cx, s.h * 0.06f, s.px(0.045f), Palette.text, Fonts.display)
+    }
+
+    override fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onDrawOverExtra(c: Canvas, s: ScreenInfo) = VersusUi.draw(c, s, vsFriend, accent)
+    override fun onReadyTap(x: Float, y: Float): Boolean {
+        val hit = VersusUi.hit(sc, x, y) ?: return false
+        if (vsFriend != hit) { vsFriend = hit; engine.sfx.click(); engine.haptics.light() }
+        return true
     }
 
     companion object {
@@ -173,7 +190,9 @@ class GomokuGame : ArcadeGame(meta()) {
                 for (i in 0 until 4) Draw.line(c, cx - size * 0.4f, cy - size * 0.4f + i * size * 0.27f, cx + size * 0.4f, cy - size * 0.4f + i * size * 0.27f, Palette.alpha(color, 0.4f), size * 0.025f)
                 for (i in 0 until 5) Draw.fillCircle(c, cx - size * 0.32f + i * size * 0.16f, cy + size * 0.32f - i * size * 0.16f, size * 0.08f, color)
             },
-            create = { GomokuGame() }
+            create = { GomokuGame(false) },
+            alsoIn = Category.PARTY,
+            openFrom = { from -> GomokuGame(from == Category.PARTY) }
         )
     }
 }

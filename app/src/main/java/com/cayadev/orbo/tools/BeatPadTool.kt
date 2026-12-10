@@ -113,8 +113,8 @@ class BeatPadTool : Scene() {
         drawCtrl(c, s, 0, waveNames[waveIdx], Palette.cyan, false)
         drawCtrl(c, s, 1, "8↓", Palette.violet, false)
         drawCtrl(c, s, 2, "8↑", Palette.violet, false)
-        drawCtrl(c, s, 3, "●", if (recording) Palette.red else Palette.textDim, recording)
-        drawCtrl(c, s, 4, "▶", if (playing) Palette.mint else Palette.textDim, playing)
+        drawCtrl(c, s, 3, "", if (recording) Palette.red else Palette.textDim, recording)
+        drawCtrl(c, s, 4, "", if (playing) Palette.mint else Palette.textDim, playing)
 
         // pads
         val g = padGeom(s); val cellc = g[2]
@@ -130,8 +130,13 @@ class BeatPadTool : Scene() {
         }
 
         Draw.textCentered(c, "BEAT PAD", s.cx, s.h * 0.05f, s.px(0.04f), Palette.textDim, Fonts.mono, letterSpacing = 0.24f)
-        if (recording) Draw.textCentered(c, "● ${Loc.t("REC")}", s.cx, s.h * 0.115f, s.px(0.04f), Palette.red, Fonts.mono)
-        else if (playing) Draw.textCentered(c, "▶ ${Loc.t("LOOP")}", s.cx, s.h * 0.115f, s.px(0.04f), Palette.mint, Fonts.mono)
+        if (recording) {
+            Draw.fillCircle(c, s.cx - s.px(0.06f), s.h * 0.115f, s.px(0.012f), Palette.red)
+            Draw.textCentered(c, Loc.t("REC"), s.cx + s.px(0.02f), s.h * 0.115f, s.px(0.04f), Palette.red, Fonts.mono)
+        } else if (playing) {
+            Draw.playTriangle(c, s.cx - s.px(0.07f), s.h * 0.115f, s.px(0.018f), Palette.mint)
+            Draw.textCentered(c, Loc.t("LOOP"), s.cx + s.px(0.025f), s.h * 0.115f, s.px(0.04f), Palette.mint, Fonts.mono)
+        }
         Ui.appBackButton(c, s, t, Palette.lime)
     }
 
@@ -139,7 +144,11 @@ class BeatPadTool : Scene() {
         val r = ctrl(s, i)
         Draw.fillCircle(c, r[0], r[1], r[2], if (on) Palette.alpha(col, 0.3f) else Palette.alpha(Palette.panelHi, 0.92f))
         Draw.strokeCircle(c, r[0], r[1], r[2], Palette.alpha(col, 0.7f), s.dp(1.4f))
-        Draw.textCentered(c, label, r[0], r[1], r[2] * 0.7f, col, Fonts.bodyBold)
+        when (i) {
+            3 -> Draw.fillCircle(c, r[0], r[1], r[2] * 0.32f, col)
+            4 -> Draw.playTriangle(c, r[0], r[1], r[2] * 0.45f, col)
+            else -> Draw.textCentered(c, label, r[0], r[1], r[2] * 0.7f, col, Fonts.bodyBold)
+        }
     }
 
     companion object {

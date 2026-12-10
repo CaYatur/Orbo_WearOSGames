@@ -108,7 +108,7 @@ class CatchGame : ArcadeGame(meta()) {
                 Draw.fillCircle(c, d.x, d.y, r * 0.6f, Palette.shade(Palette.red, -0.2f))
                 Draw.line(c, d.x, d.y - r, d.x + r * 0.4f, d.y - r * 1.5f, Palette.amber, sc.dp(2.5f))
             }
-            Kind.GOLD -> { Draw.glow(c, d.x, d.y, r * 1.8f, Palette.gold, 0.4f); Draw.fillCircle(c, d.x, d.y, r, Palette.gold); Draw.textCentered(c, "★", d.x, d.y, r * 1.1f, Palette.bg, Fonts.display) }
+            Kind.GOLD -> { Draw.glow(c, d.x, d.y, r * 1.8f, Palette.gold, 0.4f); Draw.fillCircle(c, d.x, d.y, r, Palette.gold); Draw.star(c, d.x, d.y, r * 0.55f, Palette.bg) }
             Kind.COIN -> { Draw.glow(c, d.x, d.y, r * 1.4f, Palette.amber, 0.25f); Draw.fillCircle(c, d.x, d.y, r, Palette.amber); Draw.strokeCircle(c, d.x, d.y, r * 0.6f, Palette.shade(Palette.amber, -0.2f), sc.dp(2f)) }
         }
     }

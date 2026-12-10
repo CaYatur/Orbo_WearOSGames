@@ -109,7 +109,7 @@ class CategoryScene(private val category: Category) : Scene() {
         if (i in items.indices) {
             engine.haptics.light(); engine.sfx.click()
             engine.scores.recordPlay(items[i].id); engine.scores.bumpTotalPlays()
-            engine.push(items[i].create())
+            engine.push(items[i].open(category))
         }
     }
 }
