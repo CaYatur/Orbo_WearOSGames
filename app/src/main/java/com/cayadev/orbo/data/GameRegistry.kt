@@ -50,6 +50,26 @@ import com.cayadev.orbo.games.FlashCallGame
 import com.cayadev.orbo.games.DoubleDutyGame
 import com.cayadev.orbo.games.SplitRingGame
 import com.cayadev.orbo.games.DecoyGreenGame
+import com.cayadev.orbo.games.reflex.BrakeGame
+import com.cayadev.orbo.games.reflex.FakeoutGame
+import com.cayadev.orbo.games.reflex.FreezeGame
+import com.cayadev.orbo.games.reflex.FuseGame
+import com.cayadev.orbo.games.reflex.GateGame
+import com.cayadev.orbo.games.reflex.GhostGame
+import com.cayadev.orbo.games.reflex.LateGame
+import com.cayadev.orbo.games.reflex.LowerGame
+import com.cayadev.orbo.games.reflex.MeetGame
+import com.cayadev.orbo.games.reflex.MirrorGame
+import com.cayadev.orbo.games.reflex.MoteGame
+import com.cayadev.orbo.games.reflex.PeakGame
+import com.cayadev.orbo.games.reflex.PointGame
+import com.cayadev.orbo.games.reflex.RelayGame
+import com.cayadev.orbo.games.reflex.RipeGame
+import com.cayadev.orbo.games.reflex.RoundsGame
+import com.cayadev.orbo.games.reflex.SideGame
+import com.cayadev.orbo.games.reflex.SoonerGame
+import com.cayadev.orbo.games.reflex.SwapGame
+import com.cayadev.orbo.games.reflex.ThickGame
 import com.cayadev.orbo.games.StarDefenderGame
 import com.cayadev.orbo.games.JetDashGame
 import com.cayadev.orbo.games.MissileGuardGame
@@ -166,6 +186,26 @@ object GameRegistry {
         Catalog.register(DoubleDutyGame.meta())
         Catalog.register(SplitRingGame.meta())
         Catalog.register(DecoyGreenGame.meta())
+        Catalog.register(LateGame.meta())
+        Catalog.register(LowerGame.meta())
+        Catalog.register(ThickGame.meta())
+        Catalog.register(FreezeGame.meta())
+        Catalog.register(MeetGame.meta())
+        Catalog.register(BrakeGame.meta())
+        Catalog.register(RipeGame.meta())
+        Catalog.register(MoteGame.meta())
+        Catalog.register(SwapGame.meta())
+        Catalog.register(GateGame.meta())
+        Catalog.register(RelayGame.meta())
+        Catalog.register(PointGame.meta())
+        Catalog.register(SideGame.meta())
+        Catalog.register(PeakGame.meta())
+        Catalog.register(RoundsGame.meta())
+        Catalog.register(FakeoutGame.meta())
+        Catalog.register(FuseGame.meta())
+        Catalog.register(MirrorGame.meta())
+        Catalog.register(GhostGame.meta())
+        Catalog.register(SoonerGame.meta())
         // --- Brain ---
         Catalog.register(ColorMatchGame.meta())
         Catalog.register(MemoryGame.meta())

@@ -29,6 +29,9 @@ class StillGame : ArcadeGame(meta()) {
     private var vx = 0f
     private var vy = 0f
     private var grip = -Mathx.TAU / 4f
+    private var dir = 1f
+    private var flipIn = 6f
+    private var window = 1.15f
     private var age = 0f
     private var outT = 0f
     private var bank = 0f
@@ -44,8 +47,11 @@ class StillGame : ArcadeGame(meta()) {
         lives = 3; bank = 0f; outT = 0f; age = 0f
         holding = false; braced = false
         x = sc.cx; y = sc.cy; vx = 0f; vy = 0f
-        grip = -Mathx.TAU / 4f
+        grip = -Mathx.TAU / 4f; dir = 1f; flipIn = 6f; window = 1.15f
     }
+
+    /** 0 at the start, 1 after a long run. The grip keeps getting faster past the first minute. */
+    private fun hard() = (score / 150f).coerceIn(0f, 1f)
 
     private fun ringR() = sc.px(0.12f)
 
@@ -60,7 +66,7 @@ class StillGame : ArcadeGame(meta()) {
         var diff = atan2(dy, dx) - grip
         while (diff > Math.PI) diff -= Mathx.TAU
         while (diff < -Math.PI) diff += Mathx.TAU
-        return abs(diff) < 1.15f
+        return abs(diff) < window
     }
 
     override fun onPress(px: Float, py: Float) { holding = true; fx = px; fy = py }
@@ -69,17 +75,24 @@ class StillGame : ArcadeGame(meta()) {
 
     override fun onStep(dt: Float) {
         age += dt
-        val hard = (score / 70f).coerceIn(0f, 1f)
-        val spd = Mathx.lerp(0.40f, 1.15f, hard)
-        grip += spd * dt
+        val hard = hard()
+        window = Mathx.lerp(1.15f, 0.52f, hard)
+        flipIn -= dt
+        if (flipIn <= 0f) {
+            flipIn = Mathx.lerp(6.2f, 1.25f, hard)
+            if (score >= 16 && age > 1.5f) dir = -dir
+        }
+        val spd = Mathx.lerp(0.34f, 2.2f, hard)
+        grip += spd * dir * dt
         while (grip > Mathx.TAU / 2f) grip -= Mathx.TAU
+        while (grip < -Mathx.TAU / 2f) grip += Mathx.TAU
 
         val now = holding && onGrip(fx, fy)
         if (now && !braced) engine.haptics.tick()
         braced = now
 
         val teach = age < 1.5f
-        val push = if (braced) 0f else sc.px(Mathx.lerp(0.20f, 0.62f, hard)) * if (teach) 0.45f else 1f
+        val push = if (braced) 0f else sc.px(Mathx.lerp(0.18f, 1.05f, hard)) * if (teach) 0.45f else 1f
         vx += Mathx.cosf(grip) * push * dt
         vy += Mathx.sinf(grip) * push * dt
         if (braced) {
@@ -101,7 +114,8 @@ class StillGame : ArcadeGame(meta()) {
         }
         if (d > ringR() && !braced && !teach) {
             outT += dt
-            if (outT > 0.95f) {
+            val grace = Mathx.lerp(1.05f, 0.38f, hard)
+            if (outT > grace) {
                 lives--; outT = 0f
                 engine.sfx.fail(); engine.haptics.error(); flash(Palette.red, 0.25f)
                 vx *= 0.15f; vy *= 0.15f
@@ -126,8 +140,9 @@ class StillGame : ArcadeGame(meta()) {
         val hot = outT > 0f
         val col = if (braced) Palette.mint else Palette.gold
         val pulse = 0.65f + 0.35f * Ease.pulse(age * if (braced) 1.2f else 2.4f)
-        Draw.arc(c, s.cx, s.cy, gr, deg - 54f, 108f, Palette.alpha(col, if (braced) 0.28f else 0.16f * pulse), s.px(0.10f))
-        Draw.arc(c, s.cx, s.cy, gr, deg - 54f, 108f, Palette.alpha(col, if (braced) 1f else pulse), s.px(if (braced) 0.026f else 0.02f))
+        val sweep = Math.toDegrees((window * 2f).toDouble()).toFloat().coerceAtLeast(36f)
+        Draw.arc(c, s.cx, s.cy, gr, deg - sweep / 2f, sweep, Palette.alpha(col, if (braced) 0.28f else 0.16f * pulse), s.px(0.10f))
+        Draw.arc(c, s.cx, s.cy, gr, deg - sweep / 2f, sweep, Palette.alpha(col, if (braced) 1f else pulse), s.px(if (braced) 0.026f else 0.02f))
         inwardMark(c, s, ang, gr, col)
         val labelR = s.r * 0.50f
         Draw.textCentered(

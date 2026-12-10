@@ -1,6 +1,6 @@
 # Orbo — Wrist Arcade
 
-> **124 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
+> **144 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
 
 **Developer:** [CaYaDev](https://cayadev.com) · **Package:** `com.cayadev.orbo`  
 **Platform:** Wear OS 3+ (API 30) · **Language:** Kotlin · **No external dependencies**
@@ -32,11 +32,13 @@ Minesweeper, Gem Swap, Slide Puzzle, **Twos**, **Block Blast**, **Maze Runner**,
 Push It, Flow Connect, Pipes, Slide Out, Hanoi, Nonogram, Sudoku,
 Peg Solitaire, **Cascade**, **Water Sort**, **Flood**, **One Stroke**
 
-### Reflex (20)
+### Reflex (40)
 Tap Reflex, Reaction, Mole Pop, Rhythm Tap, Orbit Dash, Bullseye,
 Key Tiles, Color Rush, Orbit Tap, Quick Stop, Swipe Frenzy, Sharp Shooter,
 Pulse Hold, Multi Lock, Opposite, **Echo Beat** ⭐, Flash Call, Double Duty,
-Split Ring, Decoy Green
+Split Ring, Decoy Green, Late, Lower, Thick, Freeze, Meet, Brake, Ripe,
+Mote, Swap, Gate, Relay, Point, Side, Peak, Rounds, Fakeout, Fuse, Mirror,
+Ghost, Sooner
 
 ### Brain (16)
 Color Match, Memory, Number Order, Quick Math, Pairs, Odd One,
@@ -121,7 +123,7 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 ```
 app/src/main/java/com/cayadev/orbo/
 ├── engine/          # Core: Screen, ScreenInfo, Sfx, Haptics, Particles, Backdrop, …
-├── games/           # 124 individual game implementations
+├── games/           # 144 individual game implementations
 ├── tools/           # 13 utility tools
 └── data/            # Catalog, GameRegistry, GameMeta
 ```
