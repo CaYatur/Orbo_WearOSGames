@@ -33,6 +33,8 @@ abstract class ArcadeGame(val meta: GameMeta) : Scene() {
 
     /** Short control description shown on the start card, e.g. "TAP TO JUMP". */
     protected open val controlHint: String = "TAP TO PLAY"
+    /** Party setup hides the stock hint and draws its own controls on the ready card. */
+    protected open val readyHintVisible: Boolean = true
     protected open val scoreLabel: String = "SCORE"
     protected open val showScoreHud: Boolean = true
     /** Override to title the game-over differently (e.g. "TIME UP"). */
@@ -184,8 +186,16 @@ abstract class ArcadeGame(val meta: GameMeta) : Scene() {
         }
         val pulse = 0.5f + 0.5f * Ease.pulse(overlayT * 1.4f)
         Ui.pill(c, s.cx, s.h * 0.71f, s.px(0.52f), s.px(0.135f), Loc.t("TAP TO PLAY"), accent, true, 0.8f + 0.2f * pulse)
-        Draw.textCenteredFit(c, Loc.t(controlHint), s.cx, s.h * 0.83f, s.px(0.034f), s.px(0.78f), Palette.textDim, Fonts.mono, t, 0.12f)
+        if (readyHintVisible) {
+            Draw.textCenteredFit(c, Loc.t(controlHint), s.cx, s.h * 0.83f, s.px(0.034f), s.px(0.78f), Palette.textDim, Fonts.mono, t, 0.12f)
+        }
+        onDrawReadyExtra(c, s)
     }
+
+    /** Extra ready-card UI. Tap is offered to [onReadyTap] before the game starts. */
+    protected open fun onDrawReadyExtra(c: Canvas, s: ScreenInfo) {}
+    protected open fun onReadyTap(x: Float, y: Float): Boolean = false
+    protected open fun onDrawOverExtra(c: Canvas, s: ScreenInfo) {}
 
     private fun drawPaused(c: Canvas, s: ScreenInfo) {
         if (confirmExit) { scrim(c, s, 0.72f); return }   // confirm overlay draws on top
@@ -211,6 +221,7 @@ abstract class ArcadeGame(val meta: GameMeta) : Scene() {
         }
         val pulse = 0.6f + 0.4f * Ease.pulse(overlayT * 1.5f)
         Ui.pill(c, s.cx, s.h * 0.72f, s.px(0.5f), s.px(0.135f), Loc.t("RETRY"), accent, true, 0.8f + 0.2f * pulse)
+        onDrawOverExtra(c, s)
     }
 
     private fun drawConfirmExit(c: Canvas, s: ScreenInfo) {
@@ -238,8 +249,8 @@ abstract class ArcadeGame(val meta: GameMeta) : Scene() {
             return
         }
         when (state) {
-            GState.READY -> startGame()
-            GState.OVER -> startGame()
+            GState.READY -> if (!onReadyTap(x, y)) startGame()
+            GState.OVER -> if (!onReadyTap(x, y)) startGame()
             GState.PAUSED -> {
                 when {
                     inPill(sc, x, y, 0.45f, 0.52f) -> { engine.sfx.click(); resumeGame() }

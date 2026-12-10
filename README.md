@@ -1,6 +1,6 @@
 # Orbo — Wrist Arcade
 
-> **105 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
+> **111 games · 13 tools** — a polished Wear OS arcade suite built on a custom Canvas engine.
 
 **Developer:** [CaYaDev](https://cayadev.com) · **Package:** `com.cayadev.orbo`  
 **Platform:** Wear OS 3+ (API 30) · **Language:** Kotlin · **No external dependencies**
@@ -55,6 +55,10 @@ Air Hockey, Cave Flyer, Lane Runner, Meteor Shield, **Slash Guard**, Tell Strike
 Lights Out, **Reversi**, Connect Four, Dots & Boxes, Gomoku, Nim,
 **Chomp** ⭐, Kayles
 
+### Party (6)
+Local 2, 3 or 4 players on one watch. Pick the seat count on the start card.
+**Hot Potato** ⭐, **Wedge War**, Stop Duel, Mash Off, High Card, Echo Duel
+
 ### Tools (13)
 Sketch, Timer Lab, Beat Pad, Dice Roller, Coin Flip, Spinner,
 Tally, Metronome, Breathe, Level, Compass, Flashlight, World Clock
@@ -107,7 +111,7 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 ```
 app/src/main/java/com/cayadev/orbo/
 ├── engine/          # Core: Screen, ScreenInfo, Sfx, Haptics, Particles, Backdrop, …
-├── games/           # 105 individual game implementations
+├── games/           # 111 individual game implementations
 ├── tools/           # 13 utility tools
 └── data/            # Catalog, GameRegistry, GameMeta
 ```

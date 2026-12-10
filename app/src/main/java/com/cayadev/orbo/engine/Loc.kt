@@ -49,6 +49,7 @@ object Loc {
         "Puzzle" to "Bulmaca",
         "Brain" to "Zekâ",
         "Classic" to "Klasik",
+        "Party" to "Birlikte",
         "Tools" to "Araçlar",
 
         // --- game chrome ---
@@ -441,6 +442,26 @@ object Loc {
         "ODD" to "TEK",
         "IN" to "İÇ",
         "OUT" to "DIŞ",
-        "SNAP" to "EŞLEŞTİ"
+        "SNAP" to "EŞLEŞTİ",
+
+        // --- party category ---
+        "TAP TO PASS THE BOMB" to "BOMBAYI VERMEK İÇİN DOKUN",
+        "TAP ONLY YOUR LIT SLICE" to "YALNIZCA YANAN DİLİMİNE DOKUN",
+        "PASS · TAP TO STOP" to "VER · DURDURMAK İÇİN DOKUN",
+        "MASH YOUR SLICE" to "DİLİMİNE BAS",
+        "PASS · TAP TO FLIP" to "VER · ÇEVİRMEK İÇİN DOKUN",
+        "REPEAT THE COLOURS" to "RENKLERİ TEKRARLA",
+        "Pass it before it pops" to "Patlamadan önce ver",
+        "Tap your own slice" to "Kendi dilimine dokun",
+        "Closest to the mark" to "İşarete en yakın",
+        "Tap fastest together" to "Birlikte en hızlı dokun",
+        "Flip for the high card" to "Yüksek kart için çevir",
+        "Repeat, then pass" to "Tekrarla, sonra ver",
+        "PASS" to "VER",
+        "FLIP" to "ÇEVİR",
+        "P1 WINS" to "P1 KAZANDI",
+        "P2 WINS" to "P2 KAZANDI",
+        "P3 WINS" to "P3 KAZANDI",
+        "P4 WINS" to "P4 KAZANDI"
     )
 }

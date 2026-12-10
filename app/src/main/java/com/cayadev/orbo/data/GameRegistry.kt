@@ -106,6 +106,12 @@ import com.cayadev.orbo.games.BetweenGame
 import com.cayadev.orbo.games.SnapGame
 import com.cayadev.orbo.games.TurnMatchGame
 import com.cayadev.orbo.games.ParityGame
+import com.cayadev.orbo.games.party.EchoDuelGame
+import com.cayadev.orbo.games.party.HighCardGame
+import com.cayadev.orbo.games.party.HotPotatoGame
+import com.cayadev.orbo.games.party.MashOffGame
+import com.cayadev.orbo.games.party.StopDuelGame
+import com.cayadev.orbo.games.party.WedgeWarGame
 import com.cayadev.orbo.tools.BeatPadTool
 import com.cayadev.orbo.tools.SketchTool
 import com.cayadev.orbo.tools.TimerLabTool
@@ -238,6 +244,13 @@ object GameRegistry {
         Catalog.register(DicePokerGame.meta())
         Catalog.register(BetweenGame.meta())
         Catalog.register(SnapGame.meta())
+        // --- Party (local 2–4) ---
+        Catalog.register(HotPotatoGame.meta())     // BIG · featured
+        Catalog.register(WedgeWarGame.meta())      // BIG
+        Catalog.register(StopDuelGame.meta())
+        Catalog.register(MashOffGame.meta())
+        Catalog.register(HighCardGame.meta())
+        Catalog.register(EchoDuelGame.meta())
         // --- Tools ---
         Catalog.register(SketchTool.meta())
         Catalog.register(TimerLabTool.meta())

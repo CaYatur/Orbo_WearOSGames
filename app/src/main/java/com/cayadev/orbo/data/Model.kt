@@ -14,6 +14,7 @@ enum class Category(val title: String, val accent: Int, val glyph: String) {
     BRAIN("Brain", Palette.amber, "✦"),
     STRATEGY("Strategy", Palette.lime, "♜"),
     CLASSIC("Classic", Palette.pink, "♛"),
+    PARTY("Party", 0xFFFF6BCB.toInt(), "☺"),
     TOOLS("Tools", Palette.blue, "✎");
 }
 
